@@ -1,0 +1,56 @@
+{
+  "name": "sketch-my-space",
+  "productName": "Sketch my Space",
+  "version": "1.0.0",
+  "description": "Sketch my Space - See it before you buy it. Plan rooms in 3D and place furniture at real size.",
+  "author": "Sketch my Space team",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build --mode singlefile",
+    "build:app": "vite build --mode app",
+    "dist:win": "npm run build:app && electron-builder --win portable --x64",
+    "build:all": "npm run build:web && npm run dist:win"
+  },
+  "build": {
+    "appId": "az.sketchmyspace.app",
+    "productName": "Sketch my Space",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "dist-app/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "SketchMySpace-${version}-portable.exe"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "three": "^0.187.0",
+    "vite": "^8.4.3",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
