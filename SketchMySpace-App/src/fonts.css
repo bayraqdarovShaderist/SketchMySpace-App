@@ -1,0 +1,12 @@
+/* Cormorant Garamond and Poppins, both SIL Open Font License 1.1.
+   Only the weights in use are listed, so the single-file build stays small. */
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: normal; src: url(../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-ext-300-normal.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: normal; src: url(../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: italic; src: url(../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-style: normal; src: url(../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-ext-500-normal.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-style: normal; src: url(../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Poppins; font-weight: 300; src: url(../node_modules/@fontsource/poppins/files/poppins-latin-ext-300-normal.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: Poppins; font-weight: 300; src: url(../node_modules/@fontsource/poppins/files/poppins-latin-300-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../node_modules/@fontsource/poppins/files/poppins-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Poppins; font-weight: 500; src: url(../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2) format('woff2'); }

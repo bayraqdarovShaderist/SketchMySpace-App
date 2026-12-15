@@ -1,4 +1,6 @@
+import './fonts.css';
 import './style.css';
+import { LOGO, heroHTML, demosHTML, wordsHTML, startLanding } from './landing.js';
 import { Viewer } from './viewer.js';
 import { CATALOG, GROUPS, byId } from './catalog.js';
 import { SURFACE_KINDS, PALETTES, FINISHES } from './materials.js';
@@ -16,7 +18,6 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const AUTOSAVE = 'sketch-my-space.autosave';
-const TYPE_ICONS = { home: '🏠', billiard: '🎱', office: '💼', cafe: '☕', empty: '⬜' };
 
 class App {
   constructor() {
@@ -27,13 +28,14 @@ class App {
     this.group = 'home';
     this.thumbs = new Map();
     this.bindUI();
-    this.loadProject(templateProject('home'), { silent: true });
+    // Only a backdrop for the menu: it must not overwrite the autosave offered by "Continue".
+    this.loadProject(templateProject('home'), { silent: true, autosave: false });
     this.showMenu({ startup: true });
     window.__smsReady = true;
   }
 
   // ------------------------------------------------------------------ project
-  loadProject(p, { silent = false, keepCamera = false } = {}) {
+  loadProject(p, { silent = false, keepCamera = false, autosave = true } = {}) {
     this.project = p;
     this.selection = null;
     this.history = [];
@@ -47,7 +49,7 @@ class App {
     this.pushHistory();
     this.savedSnap = this.snapshot();
     this.updateSaveState();
-    this.autosave();
+    if (autosave) this.autosave();
     this.group = p.spaceType && p.spaceType !== 'empty' ? p.spaceType : 'home';
     this.renderAll();
     if (!silent) this.toast(`Opened “${p.name}”`);
@@ -64,8 +66,10 @@ class App {
     await Promise.all(jobs);
   }
 
+  // Undoable content only: models are large, and libId says where the project is
+  // saved, which undo must not change.
   snapshot() {
-    const { models, ...rest } = this.project;
+    const { models, libId, ...rest } = this.project;
     return JSON.stringify(rest);
   }
 
@@ -81,8 +85,8 @@ class App {
   }
 
   restore(snap) {
-    const models = this.project.models;
-    this.project = { ...JSON.parse(snap), models };
+    const { models, libId } = this.project;
+    this.project = { ...JSON.parse(snap), models, libId };
     this.viewer.project = this.project;
     this.viewer.rebuildBuilding();
     this.viewer.syncItems();
@@ -273,7 +277,7 @@ class App {
   renderCatalog() {
     const chips = $('#groupChips');
     chips.innerHTML = GROUPS.map(([id, n]) => `<button data-g="${id}" class="${id === this.group ? 'on' : ''}">${n}</button>`).join('');
-    $$('button', chips).forEach((b) => b.addEventListener('click', () => { this.group = b.dataset.g; this.renderCatalog(); }));
+    $$('button', chips).forEach((b) => b.addEventListener('click', () => { this.group = b.dataset.g; this.renderCatalog(); this.animateCatalog(); }));
     const q = $('#search').value.trim().toLowerCase();
     let list;
     if (this.group === 'imported') {
@@ -298,6 +302,14 @@ class App {
       b.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/sms-item', b.dataset.type));
     });
     this.fillThumbs();
+  }
+
+  // Cards rise in one after another when another group is chosen.
+  animateCatalog() {
+    const grid = $('#catalog');
+    grid.classList.remove('enter');
+    void grid.offsetWidth; // restart the animation
+    grid.classList.add('enter');
   }
 
   fillThumbs() {
@@ -405,7 +417,7 @@ class App {
       <div class="kind">${def.imported ? 'Imported model' : 'Furniture'}</div>
       <div class="props-title"><h3>${esc(def.name)}</h3></div>
       <div class="price">${def.price ? `<b>${def.price.toLocaleString()} ₼</b> <small>sample price</small>` : '<small>No price (imported model)</small>'}</div>
-      <div>${it.custom ? '<span class="badge bad">✎ Custom size</span>' : '<span class="badge lock">🔒 Real size</span>'}
+      <div>${it.custom ? '<span class="badge bad">✎ Custom size</span>' : '<span class="badge lock">Real size</span>'}
         <span class="badge" style="color:var(--muted)">${size.w} × ${size.d} × ${size.h} cm</span></div>
       ${fit ? `<div class="fitbox bad">⚠ Doesn't fit<ul>${fit.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '<div class="fitbox ok">✓ Fits – no overlaps</div>'}
 
@@ -445,7 +457,7 @@ class App {
 
       <div class="btn-row">
         <button id="dupBtn">⧉ Duplicate</button>
-        <button id="delBtn" class="danger">🗑 Delete</button>
+        <button id="delBtn" class="danger">Delete</button>
       </div>`;
     $$('[data-f]', el).forEach((inp) => inp.addEventListener('change', () => {
       const v = Number(inp.value);
@@ -525,11 +537,11 @@ class App {
             <option value="w">Left (west)</option><option value="e">Right (east)</option></select></label>
         </div>
         <div class="btn-row"><button id="addDoor">+ Door</button><button id="addWin">+ Window</button></div>
-        <ul class="op-list">${r.openings.map((o) => `<li data-op="${o.id}"><span>${o.type === 'door' ? '🚪 Door' : '🪟 Window'} · ${({ n: 'back', s: 'front', w: 'left', e: 'right' })[o.side]}</span><small>${o.width} cm</small></li>`).join('')}</ul>
+        <ul class="op-list">${r.openings.map((o) => `<li data-op="${o.id}"><span>${o.type === 'door' ? 'Door' : 'Window'} · ${({ n: 'back', s: 'front', w: 'left', e: 'right' })[o.side]}</span><small>${o.width} cm</small></li>`).join('')}</ul>
       </div>
       <div class="btn-row">
         <button id="flyBtn">◎ Fly to room</button>
-        <button id="delRoom" class="danger">🗑 Delete room</button>
+        <button id="delRoom" class="danger">Delete room</button>
       </div>`;
     $('#roomName', el).addEventListener('change', (e) => { r.name = e.target.value || 'Room'; this.commit(); });
     $$('[data-r]', el).forEach((inp) => inp.addEventListener('change', () => {
@@ -578,7 +590,7 @@ class App {
     const L = sideLength(r, o.side);
     el.innerHTML = `
       <div class="kind">${o.type === 'door' ? 'Door' : 'Window'} · ${esc(r.name)}</div>
-      <div class="props-title"><h3>${o.type === 'door' ? '🚪 Door' : '🪟 Window'}</h3></div>
+      <div class="props-title"><h3>${o.type === 'door' ? 'Door' : 'Window'}</h3></div>
       <div class="section">
         <label class="field"><span>Wall</span><select data-o="side">
           ${[['n', 'Back (north)'], ['s', 'Front (south)'], ['w', 'Left (west)'], ['e', 'Right (east)']].map(([k, n]) => `<option value="${k}" ${k === o.side ? 'selected' : ''}>${n}</option>`).join('')}
@@ -595,7 +607,7 @@ class App {
       </div>
       <div class="btn-row">
         <button id="backRoom">← ${esc(r.name)}</button>
-        <button id="delOp" class="danger">🗑 Delete</button>
+        <button id="delOp" class="danger">Delete</button>
       </div>`;
     $$('[data-o]', el).forEach((inp) => inp.addEventListener('change', () => {
       const k = inp.dataset.o;
@@ -711,7 +723,6 @@ class App {
       const thumb = await this.makeThumb();
       await putProject(makeRecord(p.libId, JSON.parse(JSON.stringify(p)), thumb));
       this.savedSnap = this.snapshot();
-      this.history[this.hIndex] = this.savedSnap;
       this.updateSaveState();
       this.autosave();
       this.toast(`Saved “${p.name}” to My projects`);
@@ -846,40 +857,46 @@ class App {
       el.className = 'menu';
       document.body.appendChild(el);
     }
-    el.classList.remove('hidden');
+    clearTimeout(this.menuT);
+    el.classList.remove('hidden', 'leaving');
     el.innerHTML = `
       <header class="menu-top">
-        <div class="brand">
-          <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#c0673a"/><path d="M14 40 32 30l18 10-18 10z" fill="#fff"/><path d="M14 40V24l18-10v16z" fill="#f3d9c8"/><path d="M50 40V24L32 14v16z" fill="#e8b896"/></svg>
-          <div><div class="brand-name">Sketch my Space</div><div class="brand-slogan">See it before you buy it</div></div>
-        </div>
-        <div class="spacer"></div>
-        <button id="mOpenFile">📂 Open file from computer…</button>
-        ${this.menuCanClose ? `<button class="primary" id="mBack">← Back to “${esc(this.project.name)}”</button>` : ''}
+        <div class="brand">${LOGO}<div class="brand-name">Sketch my Space</div></div>
+        <nav>
+          <button data-goto="mNew">New space</button>
+          <button data-goto="mDemos">Demos</button>
+          <button data-goto="mProjects">My projects</button>
+          <button id="mOpenFile" title="Open a .smspace file from this computer">Open file</button>
+          ${this.menuCanClose ? `<button id="mBack" class="pill light">← Back to “${esc(this.project.name)}”</button>` : ''}
+        </nav>
       </header>
-      <div class="menu-body">
-        <section>
-          <h3>Start a new space</h3>
-          ${this.typeGridHTML()}
-        </section>
-        <section>
-          <h3>Ready-made demos</h3>
-          <div class="demo-row">
-            <button data-demo="home"><b>🏠 Demo: 2-bedroom flat</b><br/><small>Living room, kitchen, bedrooms, bathroom – furnished</small></button>
-            <button data-demo="billiard"><b>🎱 Demo: Billiard club</b><br/><small>Three tables with lamps above each, bar and lounge</small></button>
-          </div>
-        </section>
-        <section>
-          <div class="menu-row">
-            <h3>My projects <span class="count" id="mCount"></span></h3>
-            <div class="spacer"></div>
-            <input class="search" id="mSearch" placeholder="Search projects…" style="width:220px;margin:0"/>
-            <select id="mSort"><option value="recent">Last saved</option><option value="name">Name A–Z</option></select>
-          </div>
-          <div id="mContinue"></div>
-          <div class="proj-grid" id="mGrid"><p class="note">Loading…</p></div>
-        </section>
-      </div>`;
+      ${heroHTML()}
+      <section class="paper" id="mNew">
+        <p class="label">Start a new space</p>
+        <h2 class="display split reveal"><span class="mask"><span>From the first wall</span></span><span class="mask"><span><i>to the last chair.</i></span></span></h2>
+        <p class="lead">${wordsHTML('Choose what you are planning. You get a matching room plan to start from, furniture at its real size, and a clear warning whenever something does not fit.')}</p>
+        ${this.typeGridHTML()}
+      </section>
+      <section class="dark" id="mDemos">
+        <div class="dark-head reveal">
+          <div><p class="label">Ready-made demos</p>
+          <h2 class="display"><span class="mask"><span>Step inside</span></span><span class="mask"><span><i>a finished</i> space</span></span></h2></div>
+          <p>Open a furnished example, walk around it and change anything you like.</p>
+        </div>
+        ${demosHTML()}
+      </section>
+      <section class="paper" id="mProjects">
+        <div class="menu-row">
+          <h2 class="display reveal"><span class="mask"><span>My projects <sup id="mCount"></sup></span></span></h2>
+          <div class="spacer"></div>
+          <input class="search" id="mSearch" placeholder="Search projects"/>
+          <select id="mSort"><option value="recent">Last saved</option><option value="name">Name A–Z</option></select>
+        </div>
+        <div class="proj-grid reveal fade" id="mGrid"><p class="note">Loading…</p></div>
+      </section>`;
+    el.scrollTop = 0;
+    if (this.stopLanding) this.stopLanding();
+    this.stopLanding = startLanding(el, { intro: startup });
     $('#mOpenFile', el).addEventListener('click', () => this.open());
     const back = $('#mBack', el);
     if (back) back.addEventListener('click', () => this.hideMenu());
@@ -899,7 +916,15 @@ class App {
   hideMenu(force = false) {
     if (!force && !this.menuCanClose) return;
     const el = $('#menu');
-    if (el) el.classList.add('hidden');
+    if (el) {
+      // slide the menu away, then take it out of the layout
+      el.classList.add('leaving');
+      clearTimeout(this.menuT);
+      this.menuT = setTimeout(() => {
+        el.classList.add('hidden');
+        if (this.stopLanding) { this.stopLanding(); this.stopLanding = null; }
+      }, 900);
+    }
     this.menuOpen = false;
     this.viewer.resize();
   }
@@ -942,12 +967,12 @@ class App {
     grid.innerHTML = list.map((r) => `
       <div class="proj-card" data-id="${r.id}">
         <button class="proj-thumb" data-open="${r.id}" title="Open">
-          ${r.thumb ? `<img src="${r.thumb}" alt=""/>` : `<span>${TYPE_ICONS[r.spaceType] || '⬜'}</span>`}
+          ${r.thumb ? `<img src="${r.thumb}" alt=""/>` : `<span>${esc(r.name.slice(0, 1))}</span>`}
           ${current === r.id ? '<em class="now">Open now</em>' : ''}
         </button>
         <div class="proj-info">
           <div class="proj-name" data-name="${r.id}">${esc(r.name)}</div>
-          <div class="proj-meta">${TYPE_ICONS[r.spaceType] || ''} ${typeName(r.spaceType)} · ${r.rooms} room${r.rooms === 1 ? '' : 's'} · ${r.items} item${r.items === 1 ? '' : 's'} · ${(r.area || 0).toFixed(0)} m²</div>
+          <div class="proj-meta">${typeName(r.spaceType)} · ${r.rooms} room${r.rooms === 1 ? '' : 's'} · ${r.items} item${r.items === 1 ? '' : 's'} · ${(r.area || 0).toFixed(0)} m²</div>
           <div class="proj-meta">Saved ${when(r.updated)}</div>
         </div>
         <div class="proj-actions">
@@ -955,7 +980,7 @@ class App {
           <button data-rename="${r.id}" title="Rename">✎</button>
           <button data-dup="${r.id}" title="Duplicate">⧉</button>
           <button data-exp="${r.id}" title="Export as a file">⬇</button>
-          <button data-del="${r.id}" title="Delete" class="danger">🗑</button>
+          <button data-del="${r.id}" title="Delete" class="danger">✕</button>
         </div>
       </div>`).join('');
     $$('[data-open]', grid).forEach((b) => b.addEventListener('click', () => this.openFromLibrary(b.dataset.open)));
@@ -1030,8 +1055,8 @@ class App {
   }
 
   typeGridHTML() {
-    return `<div class="type-grid">${SPACE_TYPES.map(([id, n, d]) => `
-      <button class="type-card" data-type-new="${id}"><span class="em">${TYPE_ICONS[id]}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+    return `<div class="type-list">${SPACE_TYPES.map(([id, n, d], i) => `
+      <button class="type-row reveal" data-type-new="${id}"><small>0${i + 1}</small><b>${n}</b><span>${d}</span><em>→</em></button>`).join('')}</div>`;
   }
 
   bindTypeGrid(root = document) {

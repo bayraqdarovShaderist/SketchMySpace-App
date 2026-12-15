@@ -7,6 +7,7 @@ import { contactShadowTexture, skyTexture, texture } from './materials.js';
 import { itemSize, itemDef, bounds, roomAt, sideLength } from './state.js';
 
 const M = 0.01;
+const PAPER = 0xf4f4f2; // same off-white as the interface
 const CUT = 80; // height (cm) that front walls are lowered to in cutaway
 
 export class Viewer {
@@ -33,7 +34,7 @@ export class Viewer {
     r.domElement.classList.add('viewport-canvas');
 
     const scene = (this.scene = new THREE.Scene());
-    scene.background = new THREE.Color(0xffffff);
+    scene.background = new THREE.Color(PAPER);
     const pmrem = new THREE.PMREMGenerator(r);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.35;
@@ -358,7 +359,7 @@ export class Viewer {
     this.planControls.enabled = plan;
     this.activeCamera = plan ? this.ortho : this.camera;
     this.site.visible = mode === 'exterior';
-    this.scene.background = mode === 'exterior' ? (this.skyTex ||= skyTexture()) : new THREE.Color(0xffffff);
+    this.scene.background = mode === 'exterior' ? (this.skyTex ||= skyTexture()) : new THREE.Color(PAPER);
     this.scene.fog = mode === 'exterior' ? new THREE.Fog(0xe6ecef, 40, 110) : null;
     this.rebuildBuilding();
     if (plan) this.framePlan();

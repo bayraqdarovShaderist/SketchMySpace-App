@@ -85,6 +85,9 @@ npm run dist:win     # -> release/SketchMySpace-1.0.0-portable.exe
 - **All 3D furniture, building and site models and all textures were made for this project in code** (`src/catalog.js`,
   `src/building.js`, `src/materials.js`). No third-party models or images are used. The reference images from the brief
   were used for style only and are not in the app.
+- The menu pictures in `src/assets/` are renders of the app's own demo scenes.
+- Fonts: [Cormorant Garamond](https://fontsource.org/fonts/cormorant-garamond) and
+  [Poppins](https://fontsource.org/fonts/poppins), SIL Open Font License 1.1, bundled for offline use.
 - [three.js](https://threejs.org): MIT licence (3D engine, including the RoundedBoxGeometry, OrbitControls,
   GLTFLoader and RoomEnvironment add-ons).
 - [Electron](https://www.electronjs.org): MIT licence (Windows app shell). [electron-builder](https://www.electron.build): MIT.
