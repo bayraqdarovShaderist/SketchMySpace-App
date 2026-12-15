@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&family=Rakkas&display=swap" rel="stylesheet">
 
 <style>
 /* ==========================================================================
@@ -119,8 +119,8 @@ img.img-failed { opacity: 0; }
 @keyframes tick { from { transform: scaleY(.15); opacity: .2; } }
 
 /* Entrance: only active when JS is available */
-.js .reveal { opacity: 0; transform: translateY(26px); }
-.js .reveal.in { opacity: 1; transform: none; transition: opacity .8s var(--ease) var(--d, 0s), transform .9s var(--ease) var(--d, 0s); }
+.js .reveal { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+.js .reveal.in { opacity: 1; transform: none; filter: none; transition: opacity .8s var(--ease) var(--d, 0s), transform .9s var(--ease) var(--d, 0s), filter .8s var(--ease) var(--d, 0s); }
 
 /* ==========================================================================
    3. Navigation
@@ -503,6 +503,9 @@ dialog .form-error { margin: 0 0 16px; color: #7C3A1C; }
 .auth-form { padding: clamp(20px, 4vw, 44px) clamp(12px, 3.4vw, 36px) 24px; }
 dialog .auth-form > p { margin: 10px 0 24px; }
 .auth-form .btn { width: 100%; margin-top: 4px; }
+dialog .auth-form .form-ok { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: var(--sage-mist); color: var(--deep-forest); font-size: .9063rem; font-weight: 500; }
+dialog .auth-form .form-ok:empty { display: none; }
+dialog .auth-form #auth-forgot-line { margin-bottom: 0; }
 dialog .auth-form .auth-swap { margin: 18px 0; text-align: center; font-size: .9375rem; }
 dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-deep); }
 #edit { width: min(560px, calc(100vw - 32px)); }
@@ -584,7 +587,482 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
 }
 
 /* ==========================================================================
-   13. Responsive
+   13. Feature windows
+   ========================================================================== */
+.feature { cursor: pointer; }
+.feature::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .38) 50%, transparent 62%); transform: translateX(-110%); }
+.feature:hover::after { transform: translateX(110%); transition: transform 1.1s var(--ease); }
+.f-track .feature-copy { display: flex; flex-direction: column; }
+.feature-copy .feature-open { align-self: flex-start; min-height: 44px; margin-top: 22px; padding: 0 18px 0 14px; background: rgb(33 75 56 / .09); color: var(--dark-green); }
+.f-id .feature-open, .f-track .feature-open { margin-top: auto; }
+.f-care .feature-copy .feature-open { background: rgb(247 245 237 / .6); }
+.f-dis .feature-copy .feature-open { background: rgb(247 245 237 / .16); color: var(--cream); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.feature-open .icon { transition: transform .5s var(--ease); }
+.feature:hover .feature-open .icon { transform: rotate(90deg); }
+
+#feature-win { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; touch-action: none; }
+#feature-win[open] { display: grid; place-items: center; animation: none; }
+#feature-win::backdrop { background: rgb(14 38 28 / .5); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); animation: veil .5s ease-out; }
+#feature-win.closing-now::backdrop { opacity: 0; transition: opacity .36s ease-in; }
+@keyframes veil { from { opacity: 0; } }
+
+/* Translucent leaves drifting up behind the glass */
+.fw-air { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
+.closing-now .fw-air { opacity: 0; }
+.fw-air svg { position: absolute; left: var(--x); bottom: -140px; width: var(--s); height: var(--s); fill: var(--lime); opacity: 0; animation: drift var(--t) var(--w) linear infinite; }
+.fw-air svg:nth-child(even) { fill: var(--sage); }
+@keyframes drift {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  12% { opacity: .42; }
+  50% { transform: translate(46px, -56vh) rotate(130deg); }
+  88% { opacity: .3; }
+  100% { transform: translate(-20px, calc(-100vh - 280px)) rotate(250deg); opacity: 0; }
+}
+
+.fw { --fw-bg: rgb(247 245 237 / .84); --fw-card: rgb(255 255 255 / .6); --fw-text: var(--charcoal); --fw-soft: #4A544D; --fw-line: rgb(36 42 38 / .14); --fw-accent: var(--dark-green);
+  position: relative; width: min(1180px, calc(100% - 48px)); height: min(860px, calc(100dvh - 48px)); overflow: hidden; border-radius: 28px; touch-action: auto;
+  background: var(--fw-bg); color: var(--fw-text); backdrop-filter: blur(30px) saturate(1.5); -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34), 0 40px 70px -30px rgb(0 0 0 / .6); transition: background-color .5s; }
+.fw[data-theme="disease"] { --fw-bg: rgb(18 50 37 / .84); --fw-card: rgb(247 245 237 / .1); --fw-text: var(--cream); --fw-soft: rgb(247 245 237 / .82); --fw-line: rgb(247 245 237 / .2); --fw-accent: var(--lime); }
+.fw[data-theme="care"] { --fw-bg: rgb(190 212 183 / .86); --fw-card: rgb(250 249 243 / .62); --fw-soft: #2F4236; }
+.fw[data-theme="disease"] :focus-visible { outline-color: var(--lime); }
+.fw-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: clamp(20px, 3vw, 40px); scrollbar-width: thin; scrollbar-color: var(--fw-line) transparent; }
+#feature-win .fw-close { top: 16px; right: 16px; z-index: 5; background: rgb(255 255 255 / .88); color: var(--charcoal); box-shadow: var(--shadow-soft); }
+#feature-win .fw-close:hover { background: var(--white); color: var(--charcoal); }
+.fw-close .icon { transition: transform .4s var(--ease); }
+.fw-close:hover .icon { transform: rotate(90deg); }
+.fw p { margin: 0; color: inherit; }
+.fw .fw-soft { color: var(--fw-soft); }
+.fw h3 { font-size: 1.125rem; }
+
+.fw-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.fw-hero h2 { margin-top: 18px; padding: 0; font-size: clamp(2rem, 4vw, 3.25rem); outline: 0; }
+.fw .fw-lead { margin: 18px 0 28px; font-size: 1.0625rem; color: var(--fw-soft); max-width: 44ch; text-wrap: pretty; }
+.fw-hero > div > .icon { width: 32px; height: 32px; color: var(--fw-accent); stroke-width: 1.5; }
+.fw .fw-proto { margin-top: 18px; font-size: .8125rem; color: var(--fw-soft); max-width: 44ch; }
+.fw-section { margin-top: clamp(44px, 6vw, 72px); }
+.fw-section > h2 { padding: 0; font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -.035em; }
+.fw .fw-section > .fw-soft { margin-top: 8px; max-width: 62ch; }
+
+/* Everything rises in as it is scrolled to */
+.fw-r { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+.fw-r.in { opacity: 1; transform: none; filter: none; transition: opacity .7s var(--ease) var(--d, 0s), transform .8s var(--ease) var(--d, 0s), filter .7s var(--ease) var(--d, 0s); }
+
+/* Photo with points to explore */
+.fw-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: var(--sage); }
+.fw-photo > img { animation: settle 1.8s var(--ease) backwards; }
+.fw-photo .beam { animation: sweep 1.7s .5s cubic-bezier(.5, 0, .5, 1) 2 alternate both, beamOn 3.4s .5s linear both; }
+.fw-dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center; }
+.fw-dot::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--lime); border: 4px solid var(--deep-forest); box-shadow: 0 0 0 5px rgb(213 243 106 / .35); transition: transform .35s var(--ease), box-shadow .35s; }
+.fw-dot:hover::before { transform: scale(1.15); }
+.fw-dot[aria-pressed="true"]::before { transform: scale(1.2); box-shadow: 0 0 0 10px rgb(213 243 106 / .5); }
+.fw-caption { position: absolute; inset: auto 12px 12px; min-height: 86px; padding: 14px 18px; border-radius: 14px; background: rgb(255 255 255 / .84); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--charcoal); font-size: .9063rem; line-height: 1.45; }
+.fw-caption b { display: block; font: 600 1rem/1.4 var(--font-head); }
+.fw-caption span { display: block; animation: panelIn .45s var(--ease); }
+
+.fw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.fw-tile { border-radius: 20px; background: var(--fw-card); overflow: hidden; }
+.fw-tile .pic { height: 190px; overflow: hidden; }
+.fw-tile .pic img { transition: transform 1s var(--ease); }
+.fw-tile:hover .pic img { transform: scale(1.06); }
+.fw-tile > div:last-child { padding: 18px 20px 22px; }
+.fw-tile .icon { width: 24px; height: 24px; margin-bottom: 14px; color: var(--fw-accent); }
+.fw .fw-tile p { margin-top: 6px; font-size: .9375rem; color: var(--fw-soft); }
+
+/* Disease: signs */
+.fw-signs { margin-top: 22px; }
+.fw-signs li { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px 28px; padding: 18px 0; border-top: 1px solid var(--fw-line); }
+.fw-signs h3 { font-size: 1.0625rem; }
+.fw .fw-signs p { font-size: .9375rem; color: var(--fw-soft); }
+.fw-signs b { display: block; font-size: .8125rem; font-weight: 600; color: var(--fw-accent); }
+.fw-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; }
+.fw-pair .pic { aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; }
+.fw-pair figcaption { margin-top: 12px; font-size: .9375rem; color: var(--fw-soft); }
+.fw-pair figcaption b { color: var(--fw-text); font-weight: 600; }
+
+/* Care and tracking: pick a plant */
+.fw-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.fw-picks button { min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--fw-card); font-size: .9375rem; font-weight: 500; transition: background-color .3s, color .3s; }
+.fw-picks button:hover { background: var(--white); }
+.fw-picks button[aria-pressed="true"] { background: var(--dark-green); color: var(--white); }
+.fw-plan { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); margin-top: 16px; padding: 14px; border-radius: 22px; background: var(--fw-card); }
+.fw-plan .pic { min-height: 330px; border-radius: 14px; overflow: hidden; position: relative; background: var(--sage); }
+.fw-plan .pic img { position: absolute; inset: 0; animation: fade .7s var(--ease); }
+.fw-plan > div:last-child { align-self: center; padding: 12px 18px 12px 0; min-width: 0; }
+.fw-plan h3 { font-size: 1.625rem; letter-spacing: -.035em; }
+.fw-plan dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0 24px; }
+.fw-plan dt { font-size: .8125rem; color: var(--fw-soft); }
+.fw-plan dd { font-weight: 600; line-height: 1.4; }
+.fw-days { display: flex; gap: 4px; height: 56px; margin-top: 10px; }
+.fw-days i { flex: 1; border-radius: 4px; background: rgb(33 75 56 / .14); transform-origin: bottom; animation: tick .5s calc(var(--n) * 24ms) var(--ease) backwards; }
+.fw-days i.on { background: var(--dark-green); }
+.fw .fw-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: .8125rem; color: var(--fw-soft); }
+.fw-chartbox { margin-top: 16px; padding: 24px; border-radius: 22px; background: var(--fw-card); }
+.fw-chartbox .chart { height: 250px; }
+.fw .fw-chartbox > p { margin-top: 16px; min-height: 3.2em; }
+.fw-bands { display: grid; grid-template-columns: 60fr 25fr 15fr; gap: 4px; margin-top: 26px; }
+.fw-bands li::before { content: ""; display: block; height: 14px; margin-bottom: 14px; border-radius: 4px; background: var(--c); transform-origin: left; }
+.fw-bands li.in::before { animation: grow .8s var(--d, 0s) var(--ease) backwards; }
+@keyframes grow { from { transform: scaleX(0); } }
+.fw-bands b { display: block; font: 600 1.0625rem/1.3 var(--font-head); }
+.fw-bands span { display: block; margin-top: 4px; padding-right: 12px; font-size: .875rem; line-height: 1.45; color: var(--fw-soft); }
+
+.fw-next { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 20px; width: 100%; margin-top: clamp(44px, 6vw, 72px); padding: 12px 28px 12px 12px; border-radius: 22px; background: var(--fw-card); text-align: left; }
+.fw-next img { width: 96px; height: 76px; border-radius: 14px; object-fit: cover; }
+.fw-next small { display: block; font-size: .8125rem; color: var(--fw-soft); }
+.fw-next b { font: 600 1.25rem/1.3 var(--font-head); letter-spacing: -.025em; }
+.fw-next > .icon { transition: transform .4s var(--ease); }
+.fw-next:hover > .icon { transform: translateX(6px); }
+
+@media (max-width: 860px) {
+  .fw-hero { grid-template-columns: minmax(0, 1fr); }
+  .fw-grid { grid-template-columns: 1fr 1fr; }
+  .fw-plan { grid-template-columns: minmax(0, 1fr); }
+  .fw-plan .pic { min-height: 240px; }
+  .fw-plan > div:last-child { padding: 4px 8px 12px; }
+}
+@media (max-width: 640px) {
+  .fw { width: calc(100% - 16px); height: calc(100dvh - 16px); border-radius: 24px; }
+  .fw-grid, .fw-signs li { grid-template-columns: minmax(0, 1fr); }
+  .fw-photo { aspect-ratio: 4 / 4.4; }
+  .fw-pair { gap: 10px; }
+  .fw-plan dl { grid-template-columns: 1fr 1fr; }
+  .fw-chartbox { padding: 18px 14px; }
+  .fw-bands { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .fw-next { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; padding-right: 16px; }
+  .fw-next img { width: 72px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .fw-air { display: none; } }
+
+/* ==========================================================================
+   14. Glass, leaves and light across the site
+   ========================================================================== */
+@keyframes blurIn { from { opacity: 0; transform: translateY(26px); filter: blur(8px); } }
+
+/* Leaves drifting behind a section; the script runs them only while on screen */
+.hero, .section, .closing, .profile { position: relative; isolation: isolate; }
+.air { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; container-type: size; --o: .34; }
+.closing .air { z-index: 0; }
+.air svg { position: absolute; left: var(--x); bottom: -130px; width: var(--s); height: var(--s); fill: var(--sage); opacity: 0; animation: float var(--t) var(--w) linear infinite paused; }
+.air.run svg { animation-play-state: running; }
+.air svg:nth-child(3n) { fill: #7FA877; }
+.on-dark .air { --o: .26; }
+.on-dark .air svg:nth-child(odd) { fill: var(--lime); }
+@keyframes float {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: var(--o); }
+  50% { transform: translate(52px, -50cqh) rotate(140deg); }
+  90% { opacity: var(--o); }
+  100% { transform: translate(-24px, calc(-100cqh - 160px)) rotate(270deg); opacity: 0; }
+}
+
+/* Sheen of light on hover */
+.step, .health-card { overflow: hidden; }
+.step { position: relative; }
+.step::after, .plant-pic::after, .health-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .42) 50%, transparent 62%); transform: translateX(-110%); }
+.step:hover::after, .plant-card:hover .plant-pic::after, .hero-media:hover .health-card::after { transform: translateX(110%); transition: transform 1.1s var(--ease); }
+
+/* Navigation */
+.nav-links { background: rgb(247 245 237 / .6); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.nav.scrolled { background: rgb(247 245 237 / .74); }
+
+/* Hero */
+.js .hero .badge, .js .hero h1 .line, .js .hero-copy > .lead, .js .hero-cta, .js .trust { animation: blurIn .9s var(--d, 0s) var(--ease) backwards; }
+.hero h1 .line:nth-child(1) { --d: .08s; }
+.hero h1 .line:nth-child(2) { --d: .18s; }
+.hero-copy > .lead { --d: .3s; }
+.hero-cta { --d: .4s; }
+.trust { --d: .5s; }
+.hero-photo img { scale: 1.05; translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px); transition: translate .8s var(--ease); }
+.hero-photo .beam { animation: sweep 2.2s 1s cubic-bezier(.5, 0, .5, 1) 2 alternate both, beamOn 4.4s 1s linear both; }
+@keyframes beamOn { 0%, 100% { opacity: 0; } 8%, 90% { opacity: 1; } }
+.health-card { background: rgb(255 255 255 / .76); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), var(--shadow-float); translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 12px); transition: translate .8s var(--ease); }
+.hc-top, .health-card .score small { color: #454E47; }
+
+/* How it works */
+.step { background: rgb(255 255 255 / .62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), var(--shadow-soft); }
+.file-pill, .care-list li { background: rgb(255 255 255 / .84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* Scanner */
+.scan-app { background: rgb(247 245 237 / .17); backdrop-filter: blur(26px) saturate(1.4); -webkit-backdrop-filter: blur(26px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(247 245 237 / .24), 0 50px 100px -40px rgb(0 0 0 / .55); }
+.scan-bar, .panel { background: rgb(255 255 255 / .93); }
+.js .result > * { animation: blurIn .7s var(--ease) backwards; }
+.js .result > :nth-child(3) { animation-delay: .06s; }
+.js .result > :nth-child(4) { animation-delay: .14s; }
+.js .result > :nth-child(5) { animation-delay: .24s; }
+.js .result > :nth-child(6) { animation-delay: .34s; }
+.js .result > :nth-child(n + 7) { animation-delay: .44s; }
+
+/* My Plants */
+.garden-app { background: rgb(255 255 255 / .62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), var(--shadow-soft); }
+.shelf { background: rgb(22 59 44 / .93); }
+.plant-detail.swap .pd-info > * { animation: blurIn .6s var(--ease) backwards; }
+.plant-detail.swap .pd-info > :nth-child(2) { animation-delay: .07s; }
+.plant-detail.swap .pd-info > :nth-child(3) { animation-delay: .14s; }
+.plant-detail.swap .pd-info > :nth-child(4) { animation-delay: .2s; }
+
+/* Library cards open a window too */
+.plant-card { cursor: pointer; }
+.plant-pic .btn { z-index: 1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.plant-pic .feature-open { position: absolute; left: 14px; bottom: 14px; min-height: 44px; padding: 0 18px 0 14px; background: rgb(255 255 255 / .8); color: var(--charcoal); font-size: .875rem; }
+.plant-pic .save-btn { background: rgb(255 255 255 / .8); }
+.plant-pic .feature-open:hover, .plant-pic .save-btn:hover { background: var(--white); }
+.plant-pic .save-btn[aria-pressed="true"] { background: var(--lime); }
+.plant-card:hover .feature-open .icon { transform: rotate(90deg); }
+.fw[data-theme="disease"] .fw-days i { background: rgb(247 245 237 / .16); }
+.fw[data-theme="disease"] .fw-days i.on { background: var(--lime); }
+
+/* Closing */
+.closing-photo { -webkit-mask-image: linear-gradient(to right, transparent, #000 60%), linear-gradient(to top, transparent 1%, #000 26%); mask-image: linear-gradient(to right, transparent, #000 60%), linear-gradient(to top, transparent 1%, #000 26%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.closing-photo img { animation: breatheIn 16s ease-in-out infinite alternate; }
+@keyframes breatheIn { to { transform: scale(1.1); } }
+
+.footer { position: relative; margin-top: -1px; }
+
+/* Dialogs and toast */
+dialog { background: rgb(247 245 237 / .9); backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5); }
+#feature-win { backdrop-filter: none; -webkit-backdrop-filter: none; }
+dialog[open] { animation: blurIn .55s var(--ease); }
+dialog::backdrop { animation: veil .4s ease-out; }
+.toast { background: rgb(36 42 38 / .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* Profile */
+.me { background: rgb(22 59 44 / .94); }
+.pf-plants { background: rgb(255 255 255 / .62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.profile.enter .me, .profile.enter .stats, .profile.enter .pf-section { animation: blurIn .8s var(--ease) backwards; }
+.profile.enter .stats { animation-delay: .1s; }
+.profile.enter .pf-section { animation-delay: .2s; }
+.profile.enter .pf-section + .pf-section { animation-delay: .3s; }
+
+@media (max-width: 1020px) { .nav-links { background: var(--cream); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .air { display: none; } }
+
+/* ==========================================================================
+   15. Opening screen
+   ========================================================================== */
+.intro { --mark: min(13.8vw, 27svh); position: relative; isolation: isolate; display: grid; place-items: center; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(90% 60% at 75% 45%, #2C5B3C, transparent 70%), radial-gradient(80% 60% at 15% 60%, #24513A, transparent 70%), #0B2118; color: var(--cream); }
+.intro-light { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; }
+
+/* The plant stands on the bottom edge and grows up behind the letters */
+.intro-plant { position: absolute; z-index: -1; left: 50%; bottom: 0; height: min(86svh, 150vw); aspect-ratio: 600 / 720; translate: -50% calc(var(--sp, 0) * 60px); overflow: visible; }
+.intro-plant .stem { fill: none; stroke: #5E9A55; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 1; }
+.intro-plant .leaf { transform: rotate(var(--a)) scale(var(--z)); }
+.intro-plant .sway { animation: sway 5.5s calc(var(--n) * -1.3s) ease-in-out infinite alternate; }
+.intro-plant .vein { fill: none; stroke: rgb(11 33 24 / .28); stroke-width: 3; stroke-linecap: round; }
+@keyframes sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+.intro-plant .halo { fill: var(--lime); opacity: .1; transform-origin: 300px 230px; animation: halo 7s ease-in-out infinite alternate; }
+@keyframes halo { to { transform: scale(1.08); opacity: .15; } }
+.intro-plant .eyes { transform: translate(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px)); transition: transform .3s ease-out; }
+.intro-plant .eyes g { transform-box: fill-box; transform-origin: center; animation: blink 5s 3s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+.js .intro .stem { animation: brush 1.5s .1s var(--ease) backwards paused; }
+.js .intro .grow { animation: sprout 1s calc(.35s + var(--n) * .11s) cubic-bezier(.3, 1.5, .5, 1) backwards paused; }
+.js .intro .pot { transform-origin: 300px 720px; animation: potIn .8s cubic-bezier(.3, 1.4, .5, 1) backwards paused; }
+@keyframes sprout { from { transform: scale(0); } }
+@keyframes potIn { from { transform: translateY(190px); } }
+
+/* Logo and wordmark: letters are stretched from their baseline, which sits .3em under a zero-height line */
+.intro-in { display: grid; gap: calc(var(--mark) * .16); translate: 0 calc(var(--sp, 0) * -90px); opacity: calc(1 - var(--sp, 0) * 1.2); }
+.mark { display: flex; align-items: flex-end; gap: .17em; height: 1.008em; font: 400 var(--mark)/0 "Rakkas", var(--font-head); color: #F3EEDD; text-shadow: 0 2px 20px rgb(11 33 24 / .4); user-select: none; -webkit-user-select: none; }
+.mark-tile { flex: none; width: 1.008em; height: 1.008em; }
+.mark-tile .m-leaf { transform-box: fill-box; transform-origin: 0 100%; }
+.js .intro .mark-tile rect { transform-box: fill-box; transform-origin: center; animation: tileIn .8s .15s cubic-bezier(.3, 1.4, .5, 1) backwards paused; }
+.js .intro .m-leaf { animation: sprout 1s .6s cubic-bezier(.3, 1.5, .5, 1) backwards paused; }
+.js .intro .m-vein { stroke-dasharray: 1; animation: brush .6s 1.2s ease-out backwards paused; }
+@keyframes tileIn { from { transform: scale(0) rotate(-40deg); } }
+.mark-word { display: flex; transform: translateY(-.3em) scaleY(1.5); transform-origin: 0 .3em; }
+.mark-word span { display: block; transform-origin: 50% .3em; transition: color .5s; }
+.js .intro .mark-word span { animation: letterUp 1s calc(.25s + var(--n) * .075s) cubic-bezier(.25, 1.35, .45, 1) backwards paused; }
+@keyframes letterUp { from { transform: scaleY(0); } }
+.mark-word span:hover { color: var(--lime); transition-duration: .1s; }
+
+.intro-links { display: flex; justify-content: space-between; font-size: 1rem; }
+.intro-links h2 { font: 600 1rem/1.5 var(--font-head); letter-spacing: 0; }
+.intro-links a { display: flex; align-items: center; gap: 8px; min-height: 32px; color: rgb(247 245 237 / .86); transition: color .2s; }
+.intro-links a::before { content: ""; width: 9px; height: 9px; border-radius: 0 100% 0 100%; background: var(--lime); transition: transform .4s var(--ease); }
+.intro-links a:hover { color: var(--lime); }
+.intro-links a:hover::before { transform: rotate(90deg) scale(1.3); }
+.intro-foot { position: absolute; inset: auto var(--gutter) 32px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.intro-foot p { max-width: 24ch; line-height: 1.45; color: rgb(247 245 237 / .86); }
+.intro-down { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: rgb(247 245 237 / .13); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background-color .25s, color .25s; }
+.intro-down:hover { background: var(--lime); color: var(--deep-forest); }
+.intro-down .icon { animation: nudge 1.8s ease-in-out infinite alternate; }
+@keyframes nudge { from { transform: rotate(90deg) translateX(-3px); } to { transform: rotate(90deg) translateX(4px); } }
+.js .intro .intro-links > *, .js .intro .intro-foot > * { animation: blurIn .9s 1.1s var(--ease) backwards paused; }
+.js .intro.go * { animation-play-state: running !important; }
+
+/* The menu steps back while the big logo is on screen */
+.nav.on-intro:not(.open) { background: none; box-shadow: none; color: var(--cream); }
+.nav.on-intro:not(.open)::before { opacity: 0; }
+.nav .logo { transition: opacity .35s, visibility .35s; }
+.nav.on-intro:not(.open) .logo { opacity: 0; visibility: hidden; }
+.nav.on-intro:not(.open) .btn-dark { background: var(--lime); color: var(--deep-forest); }
+.nav.on-intro:not(.open) .btn-text:hover, .nav.on-intro:not(.open) .nav-toggle:hover { background: rgb(247 245 237 / .14); }
+.nav.on-intro:not(.open) .nav-user { background: rgb(247 245 237 / .16); }
+.nav.on-intro:not(.open) :focus-visible { outline-color: var(--lime); }
+@media (min-width: 1021px) {
+  .nav-links { transition: opacity .35s, visibility .35s; }
+  .nav.on-intro .nav-links { opacity: 0; visibility: hidden; }
+}
+.hero { scroll-margin-top: -72px; } /* cancels the page's scroll padding: this section already clears the menu */
+/* The next screen saves its entrance until it is reached */
+.js .hero:not(.seen) * { animation-play-state: paused !important; }
+
+/* Upright screens: links move to the top, the word sits lower on the stem */
+@media (max-aspect-ratio: 1/1) {
+  .intro { --mark: min(14.4vw, 20svh); }
+  .intro-plant { height: min(125vw, 74svh); }
+  .intro-in { position: absolute; inset: calc(var(--nav-h) + 32px) 5vw calc(min(125vw, 74svh) * .4); display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+  .intro-links { width: 100%; }
+  .intro-links a { min-height: 44px; }
+  .intro-foot p { max-width: 15ch; }
+}
+@media (max-width: 640px) {
+  .intro-foot { bottom: 20px; align-items: flex-end; }
+  .intro-foot p { max-width: 11ch; font-size: .8125rem; }
+}
+
+/* ==========================================================================
+   16. Watering a plant
+   ========================================================================== */
+.pour { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; container-type: size; }
+.pour-water { position: absolute; inset: 0; animation: soak 3.6s var(--w, 0s) ease-in-out both; }
+.pour-water::before { content: ""; position: absolute; left: 0; bottom: calc(100% - 1px); width: calc(100% + 200px); height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q25 0 50 10T100 10T150 10T200 10V20H0Z' fill='%2358B7C4' fill-opacity='.5'/%3E%3C/svg%3E") 0 100% / 200px 18px repeat-x; animation: waveMove 1.5s linear infinite; }
+.pour-water::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(88 183 196 / .5), rgb(38 122 140 / .62)); }
+.pour-water + .pour-water { --w: .12s; opacity: .6; }
+.pour-water + .pour-water::before { animation-duration: 2.3s; animation-direction: reverse; }
+@keyframes waveMove { to { transform: translateX(-200px); } }
+@keyframes soak { 0% { transform: translateY(calc(100% + 20px)); } 42%, 62% { transform: translateY(52%); } 100% { transform: translateY(calc(100% + 20px)); } }
+.drop { position: absolute; left: var(--x); top: -24px; width: var(--s); height: var(--s); border-radius: 0 50% 50% 50%; background: linear-gradient(135deg, #E9FBFC, #6CC6D2 70%); box-shadow: 0 0 0 1px rgb(38 122 140 / .22); opacity: 0; animation: dropFall .75s var(--w) cubic-bezier(.5, 0, .9, .6) both; }
+@keyframes dropFall { 0% { transform: rotate(45deg); opacity: 0; } 15% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateY(calc(var(--to) * 1cqh)) rotate(45deg) scale(.7); opacity: 0; } }
+.ring { position: absolute; left: var(--x); top: calc(var(--to) * 1cqh - 18px); width: 54px; height: 14px; margin-left: -24px; border: 2px solid rgb(240 253 254 / .9); border-radius: 50%; opacity: 0; animation: ringOut .8s calc(var(--w) + .7s) ease-out both; }
+@keyframes ringOut { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+
+/* My Plants: the plant perks up once it has had its drink */
+.js .pd-photo.drinking .cover { transform-origin: 50% 100%; animation: perk 1.1s 2s var(--ease); }
+@keyframes perk { 35% { transform: scale(1.045, 1.06); } 65% { transform: scale(1.01, .995); } }
+.fresh { animation: blurIn .8s .5s var(--ease) backwards; }
+
+/* Profile: the wave washes sideways behind the row */
+.pf-plants li { position: relative; isolation: isolate; }
+.pour-row { z-index: -1; inset: 4px -12px; border-radius: 16px; }
+.pour-row .pour-wash { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(88 183 196 / .16), rgb(88 183 196 / .42) 92%); border-radius: 0 60px 60px 0 / 0 50% 50% 0; animation: wash 2.8s var(--w, 0s) var(--ease) both; }
+.pour-row .pour-wash + .pour-wash { --w: .16s; }
+@keyframes wash { 0% { transform: translateX(-104%); opacity: 1; } 50% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+
+/* The button fills up and confirms */
+.btn.watered { position: relative; isolation: isolate; overflow: hidden; }
+.btn.watered::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #237A82; animation: fillUp 2.6s var(--ease) both; }
+.btn-quiet.watered::before { background: #A9DCDD; }
+@keyframes fillUp { 0% { transform: translateY(100%); } 35%, 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+
+/* ==========================================================================
+   17. Scanner: modes, views, questions and report
+   ========================================================================== */
+.scan-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px 24px; padding: 4px 8px 4px 4px; color: var(--cream); }
+.scan-top p { color: rgb(247 245 237 / .88); font-size: .9375rem; line-height: 1.45; }
+.seg { display: flex; flex: none; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(11 33 24 / .5); }
+.seg button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 20px; border-radius: 99px; font-size: .9375rem; font-weight: 600; white-space: nowrap; transition: background-color .3s, color .3s; }
+.seg button:hover { background: rgb(247 245 237 / .12); }
+.seg button[aria-pressed="true"] { background: var(--lime); color: var(--deep-forest); }
+.seg :focus-visible { outline-color: var(--lime); }
+.seg .icon { width: 18px; height: 18px; }
+
+.views { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.views button { position: relative; display: grid; align-content: end; min-height: 48px; padding: 10px 12px; border-radius: 14px; overflow: hidden; background: rgb(255 255 255 / .9); text-align: left; font-size: .8125rem; font-weight: 600; line-height: 1.25; transition: box-shadow .25s, transform .3s var(--ease); }
+.views button:hover:not(:disabled) { transform: translateY(-2px); }
+.views button:disabled { cursor: default; }
+.views button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--lime); }
+.views .icon { width: 20px; height: 20px; color: var(--dark-green); }
+.views.multi button { min-height: 92px; gap: 14px; }
+.views.single button { display: flex; align-items: center; gap: 8px; }
+.views.single .icon { width: 17px; height: 17px; }
+.views img { position: absolute; inset: 0; animation: fade .5s var(--ease); }
+.views .has { color: var(--white); }
+.views .has::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgb(11 33 24 / .82)); }
+.views .has span { position: relative; z-index: 1; }
+.views .has .icon { position: relative; z-index: 1; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--lime); color: var(--deep-forest); stroke-width: 3; }
+
+.drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.dropzone small { position: relative; margin-top: 16px; font-size: .8125rem; color: #4A564D; }
+.btn.for-touch { display: none; }
+@media (hover: none) { .btn.for-touch { display: inline-flex; } }
+.preview-label { position: absolute; left: 16px; top: 16px; z-index: 3; padding: 9px 16px; border-radius: 99px; background: rgb(255 255 255 / .94); font-size: .875rem; font-weight: 600; }
+
+/* Questions */
+.ask .field { margin: 20px 0 0; }
+.ask .field select, #save-field select { min-height: 46px; }
+.ask fieldset { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.ask legend { padding: 0; font-size: .875rem; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips label { position: relative; cursor: pointer; }
+.chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chips span { display: flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 99px; background: var(--sage-mist); font-size: .875rem; font-weight: 500; transition: background-color .2s, color .2s; }
+.chips label:hover span { background: #CFDEC8; }
+.chips input:checked + span { background: var(--dark-green); color: var(--white); }
+.chips input:focus-visible + span { outline: 2px solid var(--dark-green); outline-offset: 2px; }
+.ask .note { margin-top: 24px; }
+
+#result-issue .k { margin: 0; }
+#save-field { margin: 20px 0 -8px; }
+.result-actions { margin-top: 20px; }
+.result-actions .btn { flex: 1 1 44%; padding-inline: 14px; }
+
+/* Report */
+.report { grid-column: 1 / -1; display: grid; gap: clamp(36px, 4vw, 56px); padding: clamp(22px, 3.2vw, 44px); border-radius: 18px; background: rgb(255 255 255 / .95); scroll-margin-top: 84px; animation: blurIn .8s .15s var(--ease) backwards; }
+.report-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.report h3 { font-size: clamp(1.7rem, 2.8vw, 2.4rem); letter-spacing: -.04em; line-height: 1.1; }
+.report h4 { font-size: 1.25rem; letter-spacing: -.025em; margin-bottom: 18px; }
+.report-head p { margin-top: 8px; color: var(--muted); max-width: 58ch; }
+.r-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px 16px; }
+.r-photos .pic { height: 170px; border-radius: 16px; overflow: hidden; background: var(--sage-mist); }
+.r-photos b { display: block; margin-top: 14px; font: 600 1.0625rem/1.3 var(--font-head); }
+.r-photos p { margin-top: 6px; font-size: .9063rem; line-height: 1.5; color: var(--muted); }
+.r-photos .warn { color: #7C3A1C; font-weight: 500; }
+.mix { display: flex; gap: 2px; height: 12px; margin-top: 12px; }
+.mix i { border-radius: 3px; background: var(--c); transform-origin: left; animation: grow .9s .3s var(--ease) backwards; }
+.mix-key { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; font-size: .8125rem; font-weight: 500; }
+.mix-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; background: var(--c); }
+.r-cols { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(36px, 4vw, 64px); align-items: start; }
+.causes li { padding: 18px 0; border-top: 1px solid var(--line); }
+.causes li:first-child { padding-top: 0; border-top: 0; }
+.causes .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.causes b { font: 600 1.0625rem/1.3 var(--font-head); }
+.power { display: flex; align-items: center; gap: 3px; flex: none; font-size: .8125rem; color: var(--muted); }
+.power i { width: 14px; height: 8px; border-radius: 2px; background: rgb(156 79 43 / .2); }
+.power i.on { background: var(--clay); }
+.power span { margin-left: 6px; }
+.causes p { margin-top: 6px; font-size: .9375rem; color: var(--muted); }
+.plan { display: grid; gap: 22px; }
+.plan h5 { margin: 0 0 4px; font: 600 .9375rem/1.4 var(--font-head); color: var(--dark-green); }
+.more-views { display: grid; gap: 8px; }
+.more-views button { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 12px 20px; border-radius: 16px; background: var(--sage-mist); text-align: left; transition: background-color .25s; }
+.more-views button:hover { background: #CFDEC8; }
+.more-views b { font-weight: 600; }
+.more-views span { display: block; font-size: .875rem; color: #4A564D; }
+.more-views .icon { color: var(--dark-green); }
+
+@media (max-width: 1020px) { .r-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) {
+  .scan-top { flex-direction: column; align-items: flex-start; padding: 8px; }
+}
+@media (max-width: 640px) {
+  .seg { width: 100%; }
+  .seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .views { display: flex; overflow-x: auto; margin-inline: -8px; padding: 4px 8px; scrollbar-width: none; }
+  .views button { flex: 0 0 auto; min-height: 46px; }
+  .views.multi button { flex-basis: 112px; }
+  .stage { min-height: 400px; }
+  .chips span { min-height: 44px; }
+  .preview-label { top: auto; bottom: 16px; }
+}
+
+.issue.calm { background: var(--sage-mist); }
+.issue.calm .icon { color: var(--dark-green); }
+.issue.calm .k { color: #3E5A49; }
+
+/* ==========================================================================
+   18. Responsive
    ========================================================================== */
 @media (max-width: 1100px) {
   .plant-detail { grid-template-columns: 1fr; }
@@ -665,7 +1143,7 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-  .js .reveal { opacity: 1; transform: none; }
+  .js .reveal { opacity: 1; transform: none; filter: none; }
 }
 </style>
 </head>
@@ -727,8 +1205,50 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
 
 <main id="main">
 
+<!-- ========================== Opening screen ========================== -->
+<section class="intro on-dark" id="home" data-nav aria-label="GREENERY">
+  <canvas class="intro-light" id="intro-light" aria-hidden="true"></canvas>
+  <svg class="intro-plant" viewBox="0 0 600 720" aria-hidden="true">
+    <circle class="halo" cx="300" cy="230" r="215"/>
+    <path class="stem" pathLength="1" d="M300 560C292 470 310 400 300 320S296 190 300 130"/>
+      <g transform="translate(300 486)"><g class="leaf" style="--a:-64deg;--z:0.72"><g class="grow" style="--n:0"><g class="sway" style="--n:0"><path fill="#5E9A55" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 470)"><g class="leaf" style="--a:60deg;--z:0.8"><g class="grow" style="--n:1"><g class="sway" style="--n:1"><path fill="#7FA877" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 330)"><g class="leaf" style="--a:-76deg;--z:1.3"><g class="grow" style="--n:2"><g class="sway" style="--n:2"><path fill="#5E9A55" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 318)"><g class="leaf" style="--a:74deg;--z:1.34"><g class="grow" style="--n:3"><g class="sway" style="--n:3"><path fill="#5E9A55" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 250)"><g class="leaf" style="--a:-56deg;--z:1.22"><g class="grow" style="--n:4"><g class="sway" style="--n:4"><path fill="#7FA877" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 238)"><g class="leaf" style="--a:54deg;--z:1.26"><g class="grow" style="--n:5"><g class="sway" style="--n:5"><path fill="#A8C5A0" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 178)"><g class="leaf" style="--a:-34deg;--z:1.02"><g class="grow" style="--n:6"><g class="sway" style="--n:6"><path fill="#A8C5A0" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 168)"><g class="leaf" style="--a:33deg;--z:1"><g class="grow" style="--n:7"><g class="sway" style="--n:7"><path fill="#7FA877" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+      <g transform="translate(300 140)"><g class="leaf" style="--a:-2deg;--z:0.84"><g class="grow" style="--n:8"><g class="sway" style="--n:8"><path fill="#D5F36A" d="M0 0C-50 -34 -56 -106 0 -164C56 -106 50 -34 0 0Z"/><path class="vein" d="M0 -10V-134M0 -50L-20 -72M0 -50L20 -72M0 -84L-17 -104M0 -84L17 -104"/></g></g></g></g>
+    <g class="pot">
+      <path fill="#EADFC8" d="M214 572H386L370 696Q367 720 343 720H257Q233 720 230 696Z"/>
+      <path fill="#D9CBAF" d="M216 584H384L382 600H218Z"/>
+      <rect x="198" y="546" width="204" height="40" rx="14" fill="#F3EEDD"/>
+      <g class="eyes" fill="#163B2C"><g><circle cx="270" cy="638" r="8"/></g><g><circle cx="330" cy="638" r="8"/></g></g>
+      <path d="M286 655Q300 670 314 655" fill="none" stroke="#163B2C" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="250" cy="657" r="10" fill="#E29A78" opacity=".6"/><circle cx="350" cy="657" r="10" fill="#E29A78" opacity=".6"/>
+    </g>
+  </svg>
+
+  <div class="intro-in">
+    <nav class="intro-links" aria-label="Quick links">
+      <div><h2>Discover</h2><a href="#scanner">Plant Scanner</a><a href="#library">Plant Library</a></div>
+      <div><h2>Your greens</h2><a href="#my-plants">My Plants</a><a href="#features">Features</a></div>
+    </nav>
+    <div class="mark" role="img" aria-label="GREENERY">
+      <svg class="mark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#D5F36A"/><path class="m-leaf" d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z" fill="#163B2C"/><path class="m-vein" pathLength="1" d="M8 24 18 14" fill="none" stroke="#D5F36A" stroke-width="2" stroke-linecap="round"/></svg>
+      <div class="mark-word" aria-hidden="true"><span style="--n:0">G</span><span style="--n:1">R</span><span style="--n:2">E</span><span style="--n:3">E</span><span style="--n:4">N</span><span style="--n:5">E</span><span style="--n:6">R</span><span style="--n:7">Y</span></div>
+    </div>
+  </div>
+
+  <div class="intro-foot">
+    <p>Give your plants the care they deserve.</p>
+    <a class="intro-down" href="#welcome" aria-label="Continue to the page"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </div>
+</section>
+
 <!-- =============================== Hero =============================== -->
-<section class="hero" id="home" data-nav>
+<section class="hero" id="welcome">
   <div class="hero-copy">
     <span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-sprout"/></svg>YOUR PERSONAL AI PLANT ASSISTANT</span>
     <h1>
@@ -756,6 +1276,7 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
         src="https://images.unsplash.com/photo-1700213040197-d13ed110bfb9?w=1400&q=82&auto=format"
         srcset="https://images.unsplash.com/photo-1700213040197-d13ed110bfb9?w=800&q=80&auto=format 800w, https://images.unsplash.com/photo-1700213040197-d13ed110bfb9?w=1400&q=82&auto=format 1400w, https://images.unsplash.com/photo-1700213040197-d13ed110bfb9?w=2000&q=80&auto=format 2000w"
         sizes="(max-width: 1020px) 100vw, 46vw">
+      <div class="beam" aria-hidden="true"></div>
     </div>
     <div class="health-card">
       <div class="hc-top">PLANT HEALTH <span class="pulse"></span></div>
@@ -820,7 +1341,16 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
     </div>
 
     <div class="scan-app reveal" id="scan-app" data-state="idle">
+      <div class="scan-top">
+        <div class="seg" role="group" aria-label="How many photos">
+          <button type="button" data-mode="single" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>One photo</button>
+          <button type="button" data-mode="multi" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-scan-search"/></svg>Multiple views</button>
+        </div>
+        <p id="mode-text"></p>
+      </div>
+
       <div class="scan-left">
+        <div class="views" id="views" role="group"></div>
         <div class="stage" id="stage">
           <div class="dropzone" id="dropzone">
             <div class="prints" aria-hidden="true">
@@ -828,17 +1358,23 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
               <span><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=240&h=300&fit=crop&q=75"></span>
               <span><svg class="icon"><use href="#i-image-up"/></svg></span>
             </div>
-            <h3><span class="for-mouse">Drop your plant photo here</span><span class="for-touch">Add a photo of your plant</span></h3>
-            <p>JPG, PNG or WEBP, up to 15 MB</p>
-            <button class="btn btn-dark" type="button" id="browse">Browse files</button>
+            <h3 id="drop-title"></h3>
+            <p id="drop-tip"></p>
+            <div class="drop-actions">
+              <button class="btn btn-dark" type="button" id="browse">Browse files</button>
+              <button class="btn btn-quiet for-touch" type="button" id="shoot"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>Take photo</button>
+            </div>
+            <small>JPG, PNG or WEBP, up to 15 MB each</small>
           </div>
           <div class="preview" id="preview" hidden>
             <img class="preview-bg" id="preview-bg" alt="">
-            <img class="preview-img" id="preview-img" alt="Preview of your plant photo">
+            <img class="preview-img" id="preview-img" alt="">
+            <span class="preview-label" id="preview-label"></span>
             <div class="scan-fx" aria-hidden="true"><div class="mesh"></div><div class="beam"></div><div class="corners"><i></i><i></i><i></i><i></i></div></div>
             <button class="btn btn-remove" type="button" id="remove"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Remove image</button>
           </div>
-          <input class="visually-hidden" type="file" id="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a plant photo" tabindex="-1">
+          <input class="visually-hidden" type="file" id="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose plant photos" tabindex="-1">
+          <input class="visually-hidden" type="file" id="camera" accept="image/*" capture="environment" aria-label="Take a plant photo" tabindex="-1">
         </div>
 
         <p class="scan-error" id="scan-error" role="alert" hidden></p>
@@ -847,9 +1383,9 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
           <div class="samples" id="samples">
             <span>No photo handy?<br>Try one of ours.</span>
             <div>
-              <button type="button" data-sample="1516705198897-92e9f77eff6c" data-name="monstera-leaf.jpg" aria-label="Use sample photo: monstera leaf with dry edges"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1516705198897-92e9f77eff6c?w=140&h=140&fit=crop&q=75"></button>
-              <button type="button" data-sample="1700213040248-254e9267dd3e" data-name="living-room-monstera.jpg" aria-label="Use sample photo: potted monstera"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1700213040248-254e9267dd3e?w=140&h=140&fit=crop&q=75"></button>
-              <button type="button" data-sample="1545241047-6083a3684587" data-name="monstera-corner.jpg" aria-label="Use sample photo: monstera on a stool"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1545241047-6083a3684587?w=140&h=140&fit=crop&q=75"></button>
+              <button type="button" data-sample="1516705198897-92e9f77eff6c" data-view="leaf" data-name="monstera-leaf.jpg" aria-label="Use sample photo: monstera leaf with dry edges"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1516705198897-92e9f77eff6c?w=140&h=140&fit=crop&q=75"></button>
+              <button type="button" data-sample="1700213040248-254e9267dd3e" data-view="whole" data-name="living-room-monstera.jpg" aria-label="Use sample photo: potted monstera"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1700213040248-254e9267dd3e?w=140&h=140&fit=crop&q=75"></button>
+              <button type="button" data-sample="1545241047-6083a3684587" data-view="whole" data-name="monstera-corner.jpg" aria-label="Use sample photo: monstera on a stool"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1545241047-6083a3684587?w=140&h=140&fit=crop&q=75"></button>
             </div>
           </div>
           <div class="file-info" id="file-info" hidden>
@@ -863,61 +1399,52 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
       <div class="panel">
         <p class="visually-hidden" id="scan-status" role="status"></p>
 
-        <!-- Before a scan -->
-        <div class="panel-view" data-view="idle">
-          <h3>What you’ll get back</h3>
-          <p>A clear read on your plant, in plain language.</p>
-          <ul class="expect">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><div><b>Its name</b><span>The species, so care advice fits.</span></div></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><div><b>A health score</b><span>One number out of 100 to follow over time.</span></div></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-bug"/></svg><div><b>Possible issues</b><span>Signs of stress, pests or disease.</span></div></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-hand-heart"/></svg><div><b>What to do next</b><span>A short care list you can tick off.</span></div></li>
-          </ul>
-          <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>This is a prototype. Scans are simulated and your photo never leaves this device.</p>
-        </div>
+        <!-- Before a scan: a few questions -->
+        <form class="panel-view ask" id="ask" data-view="idle">
+          <h3>Tell us what you see</h3>
+          <p>Skip anything you’re not sure about. Every answer makes the advice more precise.</p>
+          <div class="field"><label for="ask-plant">Which plant is it?</label><select id="ask-plant" name="plant"></select></div>
+          <div id="ask-groups"></div>
+          <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="scan-note">Your photos are measured on this device and aren’t sent anywhere.</span></p>
+        </form>
 
         <!-- While scanning -->
         <div class="panel-view" data-view="scanning" hidden>
-          <h3>Examining your plant</h3>
+          <h3>Checking your plant</h3>
           <p class="pct" aria-hidden="true"><span id="pct">0</span><small>%</small></p>
-          <div class="progress" role="progressbar" aria-label="Simulated scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i></i></div>
+          <div class="progress" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i></i></div>
           <ul class="scan-steps" id="scan-steps">
-            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Reading leaf shape</li>
-            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Matching the species</li>
-            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Checking color and texture</li>
-            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Writing care notes</li>
+            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Checking photo quality</li>
+            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Measuring leaf and soil color</li>
+            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Adding your answers</li>
+            <li><span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Writing your care plan</li>
           </ul>
-          <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Simulated scan. No AI model is running in this prototype.</p>
         </div>
 
-        <!-- Example diagnosis -->
+        <!-- Result -->
         <div class="panel-view result" data-view="done" hidden>
-          <span class="tag">Example result</span>
-          <p class="k">Plant identified</p>
-          <h3 id="result-title" tabindex="-1">Monstera Deliciosa</h3>
+          <span class="tag" id="result-basis"></span>
+          <p class="k" id="result-kind"></p>
+          <h3 id="result-title" tabindex="-1"></h3>
           <div class="result-score">
             <p class="k">Health score</p>
-            <div class="row"><p class="score"><span id="result-score">78</span><small>/ 100</small></p><span class="state">Needs a little attention</span></div>
+            <div class="row"><p class="score"><span id="result-score"></span><small>/ 100</small></p><span class="state" id="result-state"></span></div>
             <div class="meter" id="result-meter" aria-hidden="true"></div>
           </div>
-          <div class="issue"><svg class="icon" aria-hidden="true"><use href="#i-droplets"/></svg><div><p class="k">Potential issue</p><b>Possible overwatering</b></div></div>
-          <div class="recs">
-            <p class="k">Recommendations</p>
-            <ul>
-              <li><label><input type="checkbox"><span>Check soil moisture before watering.</span></label></li>
-              <li><label><input type="checkbox"><span>Ensure proper drainage.</span></label></li>
-              <li><label><input type="checkbox"><span>Allow the upper soil layer to dry.</span></label></li>
-              <li><label><input type="checkbox"><span>Monitor leaf condition over the next few days.</span></label></li>
-            </ul>
-          </div>
-          <p class="keep-hint" id="keep-hint"></p>
+          <div class="issue" id="result-issue"></div>
+          <div class="field" id="save-field"><label for="save-to">Save this scan to</label><select id="save-to"></select></div>
           <div class="result-actions">
             <button class="btn btn-dark" type="button" id="save-scan"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Save to My Plants</span></button>
+            <button class="btn btn-quiet" type="button" id="see-report"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>Full report</button>
+            <button class="btn btn-quiet" type="button" id="edit-scan">Change answers</button>
             <button class="btn btn-quiet" type="button" id="scan-again"><svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg>Scan another</button>
           </div>
-          <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Every photo returns this same example. It is not a diagnosis of your plant.</p>
+          <p class="keep-hint" id="keep-hint"></p>
+          <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>A guide based on color measurements and your answers, not an expert diagnosis.</p>
         </div>
       </div>
+
+      <section class="report" id="report" aria-labelledby="report-title" hidden></section>
     </div>
   </div>
 </section>
@@ -927,31 +1454,34 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
   <div class="wrap">
     <div class="section-head reveal"><h2>Everything your plants need to&nbsp;thrive.</h2></div>
     <div class="bento">
-      <article class="feature f-id reveal">
+      <article data-feature="identify" class="feature f-id reveal">
         <div class="feature-copy">
           <svg class="icon" aria-hidden="true"><use href="#i-scan-search"/></svg>
           <h3>AI Plant Identification</h3>
           <p>Identify plant species using photographs.</p>
+          <button class="btn feature-open" type="button" aria-haspopup="dialog" aria-label="Explore AI Plant Identification"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Explore</button>
         </div>
         <div class="pic" aria-hidden="true">
           <img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1643819131782-474a409da244?w=900&h=900&fit=crop&q=80&auto=format">
           <div class="id-chip"><div><b>Fiddle Leaf Fig</b><span>Ficus lyrata</span></div><svg class="icon"><use href="#i-circle-check"/></svg></div>
         </div>
       </article>
-      <article class="feature f-dis on-dark reveal" style="--d:.1s">
+      <article data-feature="disease" class="feature f-dis on-dark reveal" style="--d:.1s">
         <div class="pic" aria-hidden="true"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1516705198897-92e9f77eff6c?w=1000&h=1000&fit=crop&q=80&auto=format"></div>
         <div class="spot" style="left:58%;top:17%" aria-hidden="true"><i></i><span>Dry edges</span></div>
         <div class="feature-copy">
           <svg class="icon" aria-hidden="true"><use href="#i-bug"/></svg>
           <h3>Disease Detection</h3>
           <p>Discover potential diseases, pests, and visible plant damage.</p>
+          <button class="btn feature-open" type="button" aria-haspopup="dialog" aria-label="Explore Disease Detection"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Explore</button>
         </div>
       </article>
-      <article class="feature f-care reveal">
+      <article data-feature="care" class="feature f-care reveal">
         <div class="feature-copy">
           <svg class="icon" aria-hidden="true"><use href="#i-hand-heart"/></svg>
           <h3>Smart Care Recommendations</h3>
           <p>Receive personalized watering, lighting, and care suggestions.</p>
+          <button class="btn feature-open" type="button" aria-haspopup="dialog" aria-label="Explore Smart Care Recommendations"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Explore</button>
         </div>
         <ul class="care-chips" aria-hidden="true">
           <li><svg class="icon"><use href="#i-droplet"/></svg><b>Water</b>Every 7–10 days</li>
@@ -959,11 +1489,12 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
           <li><b>This week</b>Turn the pot so both sides get sun.</li>
         </ul>
       </article>
-      <article class="feature f-track reveal" style="--d:.1s">
+      <article data-feature="track" class="feature f-track reveal" style="--d:.1s">
         <div class="feature-copy">
           <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>
           <h3>Plant Health Tracking</h3>
           <p>Monitor your plants and compare their condition over time.</p>
+          <button class="btn feature-open" type="button" aria-haspopup="dialog" aria-label="Explore Plant Health Tracking"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Explore</button>
         </div>
         <div class="weeks" role="img" aria-label="Example chart: a health score rising from 61 to 90 over eight weeks">
           <ol aria-hidden="true">
@@ -1024,7 +1555,7 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
 <!-- =============================== Footer =============================== -->
 <footer class="footer on-dark">
   <div class="wrap">
-    <div class="footer-top">
+    <div class="footer-top reveal">
       <div>
         <a class="logo" href="#home" aria-label="GREENERY, back to top"><svg aria-hidden="true"><use href="#logo-light"/></svg>GREENERY</a>
         <p>Give your plants the care they deserve. Identify them, understand their health and help them grow.</p>
@@ -1057,6 +1588,15 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
   <a class="btn btn-dark" id="dialog-action" href="#"></a>
 </dialog>
 
+<!-- Feature windows: one glass window, filled per feature by the script -->
+<dialog id="feature-win" aria-labelledby="fw-title">
+  <div class="fw-air" aria-hidden="true"><svg viewBox="7 7 18 18" style="--x:4%;--s:60px;--t:17s;--w:0s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:13%;--s:110px;--t:23s;--w:-9s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:26%;--s:44px;--t:15s;--w:-4s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:39%;--s:84px;--t:21s;--w:-15s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:52%;--s:52px;--t:18s;--w:-7s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:64%;--s:120px;--t:25s;--w:-19s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:76%;--s:48px;--t:16s;--w:-2s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:86%;--s:92px;--t:20s;--w:-12s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg><svg viewBox="7 7 18 18" style="--x:95%;--s:64px;--t:18s;--w:-6s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg></div>
+  <div class="fw" id="fw">
+    <button class="icon-btn fw-close" type="button" id="fw-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="fw-scroll" id="fw-scroll"></div>
+  </div>
+</dialog>
+
 <!-- Log in / sign up -->
 <dialog id="auth" aria-labelledby="auth-title">
   <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -1066,14 +1606,16 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
       <h2 id="auth-title"></h2>
       <p id="auth-text"></p>
       <p class="form-error" id="auth-error" role="alert" hidden></p>
+      <p class="form-ok" id="auth-ok" role="status"></p>
       <div class="field" id="auth-name-field"><label for="auth-name">Name</label><input id="auth-name" name="name" autocomplete="name" maxlength="60"></div>
-      <div class="field"><label for="auth-email">Email</label><input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120"></div>
-      <div class="field"><label for="auth-pass">Password</label>
+      <div class="field" id="auth-email-field"><label for="auth-email">Email</label><input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120"></div>
+      <div class="field" id="auth-pass-field"><label for="auth-pass" id="auth-pass-label">Password</label>
         <div class="pass"><input id="auth-pass" name="password" type="password" maxlength="128"><button type="button" id="auth-show" aria-label="Show password" aria-pressed="false">Show</button></div>
         <small id="auth-hint">At least 8 characters.</small></div>
       <button class="btn btn-dark btn-lg" type="submit" id="auth-submit"></button>
+      <p class="auth-swap" id="auth-forgot-line" hidden><button class="link" type="button" id="auth-forgot">Forgot your password?</button></p>
       <p class="auth-swap"><span id="auth-swap-text"></span> <button class="link" type="button" id="auth-swap"></button></p>
-      <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Prototype accounts live only in this browser and passwords can’t be reset. Don’t reuse a real password.</span></p>
+      <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="auth-note">Prototype accounts live only in this browser and passwords can’t be reset. Don’t reuse a real password.</span></p>
     </form>
   </div>
 </dialog>
@@ -1110,6 +1652,20 @@ dialog .auth-form .note { margin: 0; color: #4C564E; background: var(--cream-dee
 'use strict';
 
 /* ==========================================================================
+   Accounts on every device: paste your Supabase project's values here.
+   Supabase dashboard > Project Settings > API Keys. Use the PUBLISHABLE key
+   (sb_publishable_...): it is meant to be public. Never paste a secret key.
+   While these are empty, accounts stay in this browser only.
+   ========================================================================== */
+const CLOUD = {
+  url: '', // https://your-project.supabase.co
+  key: ''  // sb_publishable_...
+};
+const secretKey = key => { try { return key.startsWith('sb_secret_') || JSON.parse(atob(key.split('.')[1])).role === 'service_role'; } catch { return false; } };
+if (secretKey(CLOUD.key)) { console.error('GREENERY: that is a SECRET Supabase key. Remove it, replace it in the dashboard, and use the publishable key.'); CLOUD.key = ''; }
+const CLOUD_ON = !!(CLOUD.url && CLOUD.key);
+
+/* ==========================================================================
    Helpers
    ========================================================================== */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1121,10 +1677,15 @@ const DAY = 864e5;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /** Read and write JSON in localStorage without ever throwing. */
+const spill = new Map(); // with cloud accounts, what doesn't fit in localStorage is kept for this visit
 const db = {
-  get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
-  remove(key) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
+  get(key) { try { return JSON.parse(spill.get(key) ?? localStorage.getItem(key)); } catch { return null; } },
+  set(key, value) {
+    const text = JSON.stringify(value);
+    try { localStorage.setItem(key, text); spill.delete(key); return true; }
+    catch { if (CLOUD_ON) spill.set(key, text); return CLOUD_ON; }
+  },
+  remove(key) { spill.delete(key); try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
 };
 
 /** Redraw a loaded image as a small JPEG data URL; `square` crops to the center. */
@@ -1185,11 +1746,20 @@ const PLANTS = {
   pothos: { name: 'Pothos', latin: 'Epipremnum aureum', level: 'Very easy', light: 'Low to bright, indirect', water: 'Every 1–2 weeks', days: 10, img: '1598880940080-ff9a29891b85', alt: 'Golden pothos trailing from a hanging shelf' }
 };
 
+// For plants nobody has named yet. Not enumerable, so it stays out of the library and the pickers.
+Object.defineProperty(PLANTS, 'other', { value: { name: 'Houseplant', latin: 'Not named yet', level: 'Unknown', light: 'Bright, indirect', water: 'When the top soil is dry', days: 9, img: '1700213040248-254e9267dd3e', alt: 'Potted houseplant' } });
+
 /* ==========================================================================
    Navigation
    ========================================================================== */
 const nav = $('#nav'), navToggle = $('#nav-toggle'), navLinks = $('#nav-links');
-const onScroll = () => nav.classList.toggle('scrolled', scrollY > 24);
+const intro = $('#home');
+const onScroll = () => {
+  nav.classList.toggle('scrolled', scrollY > 24);
+  nav.classList.toggle('on-intro', scrollY < intro.offsetHeight - 80); // height is 0 while the profile is open
+  if (!reducedMotion) intro.style.setProperty('--sp', Math.min(1, scrollY / (intro.offsetHeight || 1)).toFixed(3));
+};
+addEventListener('resize', onScroll);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
@@ -1218,9 +1788,10 @@ $$('[data-nav]').forEach(s => spy.observe(s));
    Plant library
    ========================================================================== */
 $('#library-grid').innerHTML = Object.entries(PLANTS).map(([key, p], i) => `
-  <article class="plant-card reveal" style="--d:${i % 3 * .08}s">
+  <article class="plant-card reveal" data-feature="plant-${key}" style="--d:${i % 3 * .08}s">
     <div class="plant-pic">
       <img class="cover" loading="lazy" src="${photo(p.img, 800, 940)}" alt="${p.alt}">
+      <button class="btn feature-open" type="button" aria-haspopup="dialog" aria-label="Explore ${p.name}">${icon('plus')}Explore</button>
       <button class="btn save-btn" type="button" data-save="${key}"></button>
     </div>
     <h3>${p.name}</h3><i>${p.latin}</i>
@@ -1231,12 +1802,15 @@ $('#library-grid').innerHTML = Object.entries(PLANTS).map(([key, p], i) => `
     </dl>
   </article>`).join('');
 
-$('#library-grid').addEventListener('click', e => {
-  const btn = e.target.closest('[data-save]');
-  if (!btn) return;
-  const key = btn.dataset.save, existing = garden.find(g => g.key === key && !g.scan);
+function toggleSave(key) {
+  const existing = garden.find(g => g.key === key && !g.scan);
   if (existing) removePlant(existing.id);
   else addPlant({ key });
+}
+$('#library-grid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-save]'), card = e.target.closest('[data-feature]');
+  if (btn) toggleSave(btn.dataset.save);
+  else if (card) openFeature(card.dataset.feature);
 });
 
 function syncSaveButtons() {
@@ -1258,11 +1832,11 @@ const seed = () => [
   { id: 's3', key: 'pothos', sample: true, history: [86, 84, 79, 72, 70, 74, 79, 83], watered: Date.now() - 10 * DAY }
 ];
 
-// Accounts. Prototype only: everything here is in this browser, so it separates
-// people's collections but is not real security. A live product needs a server.
+// Accounts. With CLOUD filled in, Supabase checks who people are and this is a local copy.
+// Without it everything stays in this browser, which is not real security.
 const USERS = 'greenery.users.v1', SESSION = 'greenery.session.v1';
 const getUsers = () => { const list = db.get(USERS); return Array.isArray(list) ? list : []; };
-const currentUser = () => { const id = db.get(SESSION); return getUsers().find(u => u.id === id) || null; };
+const currentUser = () => { const id = db.get(SESSION); return getUsers().find(u => u.id === id && !!u.cloud === CLOUD_ON) || null; };
 let user = currentUser();
 
 // Signed-in users get their own shelf; guests share the sample one.
@@ -1275,7 +1849,7 @@ function loadGarden() {
 let garden = loadGarden();
 let selected = garden[0]?.id;
 
-const saveGarden = () => db.set(gardenKey(), garden);
+const saveGarden = () => { const stored = db.set(gardenKey(), garden); queueSync(); return stored; };
 function addPlant(data) {
   const plant = { id: 'p' + Date.now(), added: Date.now(), history: [], watered: null, ...data };
   garden.unshift(plant);
@@ -1288,6 +1862,7 @@ function removePlant(id) {
   const plant = garden.find(g => g.id === id);
   garden = garden.filter(g => g.id !== id);
   if (selected === id) selected = garden[0]?.id;
+  markDeleted('plants', id);
   saveGarden();
   renderGarden();
   toast(`${PLANTS[plant.key].name} removed from My Plants`);
@@ -1300,12 +1875,14 @@ function nextWater(g) {
   return days <= 0 ? 'Check soil today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
 }
 
+const originOf = g => g.sample ? 'Sample' : g.check ? 'Scanned' : g.scan ? 'Example scan' : 'From library';
+
 function renderGarden() {
   $('#shelf-count').textContent = garden.length === 1 ? '1 plant' : `${garden.length} plants`;
   $('#shelf-list').innerHTML = garden.map(g => `
     <li><button type="button" data-plant="${g.id}" aria-pressed="${g.id === selected}">
       <img src="${plantImg(g, 120, 120)}" alt="">
-      <span><b>${PLANTS[g.key].name}</b><small>${g.sample ? 'Sample' : g.scan ? 'Example scan' : 'From library'}</small></span>
+      <span><b>${PLANTS[g.key].name}</b><small>${originOf(g)}</small></span>
       <em>${g.history.length ? g.history.at(-1) : ''}</em>
     </button></li>`).join('');
   renderDetail();
@@ -1321,13 +1898,13 @@ function renderDetail() {
   }
   const p = PLANTS[g.key], n = g.history.length;
   box.innerHTML = `
-    <div class="pd-photo"><img class="cover" src="${plantImg(g, 700, 900)}" alt="">${g.sample || g.scan ? `<span class="tag">${g.sample ? 'Sample' : 'Example scan'}</span>` : ''}</div>
+    <div class="pd-photo"><img class="cover" src="${plantImg(g, 700, 900)}" alt="">${g.sample || g.scan || g.check ? `<span class="tag">${originOf(g)}</span>` : ''}</div>
     <div class="pd-info">
       <div class="pd-top"><div><h3>${p.name}</h3><i>${p.latin}</i></div>
         <button class="icon-btn" type="button" data-remove="${g.id}" aria-label="Remove ${p.name} from My Plants">${icon('trash-2')}</button></div>
       <div class="pd-health">
         ${n ? `<p class="k">Health score</p><p class="score">${g.history.at(-1)}<small>/ 100</small></p>` : ''}
-        ${n > 1 ? `<div class="chart" id="chart" tabindex="0" role="img" aria-label="Weekly health score over ${n} weeks: ${g.history.join(', ')}"></div>`
+        ${n > 1 ? `<div class="chart" id="chart" tabindex="0" role="img" aria-label="Health score over ${n} ${g.sample ? 'weeks' : 'scans'}: ${g.history.join(', ')}"></div>`
           : `<div class="chart-empty"><b>${n ? 'First scan saved' : 'No scans yet'}</b>${n ? 'Scan again later to start a trend.' : 'Scan this plant to get its first score.'}</div>`}
       </div>
       <dl class="pd-care">
@@ -1336,19 +1913,19 @@ function renderDetail() {
       </dl>
       <button class="btn btn-dark" type="button" data-water="${g.id}">${icon('droplets')}Mark as watered</button>
     </div>`;
-  if (n > 1) drawChart($('#chart'), g.history);
+  if (n > 1) drawChart($('#chart'), g.history, !!g.sample);
 }
 
 /** Single-series health trend with hover and keyboard readout. */
-function drawChart(el, data) {
+function drawChart(el, data, weekly = true) {
   const W = el.clientWidth, H = el.clientHeight;
   if (!W) return;
-  const L = 30, R = 14, T = 16, B = 26, lo = 60, hi = 100, last = data.length - 1;
+  const L = 30, R = 14, T = 16, B = 26, lo = Math.min(60, Math.floor(Math.min(...data) / 20) * 20), hi = 100, last = data.length - 1;
   const x = i => L + i / last * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const pts = data.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
   el.innerHTML = `<svg aria-hidden="true">
-    ${[60, 80, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#242A26" stroke-opacity=".1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
-    <text x="${L}" y="${H - 4}">${last} weeks ago</text><text x="${W - R}" y="${H - 4}" text-anchor="end">This week</text>
+    ${[lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#242A26" stroke-opacity=".1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+    <text x="${L}" y="${H - 4}">${weekly ? last + ' weeks ago' : 'First scan'}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${weekly ? 'This week' : 'Latest scan'}</text>
     <path d="M${pts.join('L')}L${x(last)},${y(lo)}L${x(0)},${y(lo)}Z" fill="#A8C5A0" fill-opacity=".22"/>
     <path d="M${pts.join('L')}" fill="none" stroke="#214B38" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <line class="cross" y1="${T}" y2="${H - B}" stroke="#214B38" stroke-opacity=".35" visibility="hidden"/>
@@ -1361,7 +1938,7 @@ function drawChart(el, data) {
     mark.setAttribute('cx', x(at)); mark.setAttribute('cy', y(data[at]));
     cross.setAttribute('x1', x(at)); cross.setAttribute('x2', x(at)); cross.setAttribute('visibility', 'visible');
     tip.hidden = false;
-    tip.textContent = `${at === last ? 'This week' : at === last - 1 ? 'Last week' : last - at + ' weeks ago'}: ${data[at]}`;
+    tip.textContent = !weekly ? `Scan ${at + 1} of ${data.length}: ${data[at]}` : `${at === last ? 'This week' : at === last - 1 ? 'Last week' : last - at + ' weeks ago'}: ${data[at]}`;
     tip.style.left = Math.max(60, Math.min(W - 60, x(at))) + 'px';
     tip.style.top = y(data[at]) + 'px';
   };
@@ -1374,12 +1951,53 @@ function drawChart(el, data) {
   };
 }
 
+/** Draw the trend line from left to right. */
+function traceChart(el) {
+  if (reducedMotion || !$('svg', el)) return;
+  const [area, line] = $$('path', el), length = line.getTotalLength();
+  line.animate([{ strokeDasharray: length, strokeDashoffset: length }, { strokeDasharray: length, strokeDashoffset: 0 }], { duration: 1200, easing: 'ease-out' });
+  area.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400 });
+}
+let swapTimer;
+/** Entrance for the plant on show, used when it is picked rather than on every redraw. */
+function enterDetail() {
+  const box = $('#plant-detail'), chart = $('#chart');
+  box.classList.add('swap');
+  clearTimeout(swapTimer);
+  swapTimer = setTimeout(() => box.classList.remove('swap'), 1000);
+  if (chart) traceChart(chart);
+}
+
+/** Rain, rising water and a "Watered" button. Purely decorative; the toast carries the message. */
+function playWatering(host, btn, value, row = false) {
+  const label = btn.innerHTML;
+  btn.innerHTML = icon('check') + (row ? '<span>Watered</span>' : 'Watered');
+  btn.classList.add('watered');
+  setTimeout(() => { btn.innerHTML = label; btn.classList.remove('watered'); }, 2600);
+  if (reducedMotion) return;
+  const layer = document.createElement('div'), count = row ? 14 : 22;
+  layer.className = row ? 'pour pour-row' : 'pour';
+  layer.setAttribute('aria-hidden', 'true');
+  const drops = Array.from({ length: count }, (_, i) => {
+    const t = i / count, x = (i * 37 + 9) % 94 + 2, wait = (t * (row ? 1 : 1.5)).toFixed(2);
+    const to = row ? 100 : Math.round(100 - 44 * Math.min(1, t * 1.3)); // the surface is higher for later drops
+    const at = `--x:${x}%;--to:${to};--w:${wait}s`;
+    return `<i class="drop" style="${at};--s:${(row ? 8 : 12) + i * 5 % 9}px"></i>${!row && i % 2 ? `<i class="ring" style="${at}"></i>` : ''}`;
+  }).join('');
+  layer.innerHTML = (row ? '<div class="pour-wash"></div>' : '<div class="pour-water"></div>').repeat(2) + drops;
+  host.append(layer);
+  host.classList.add('drinking');
+  value?.classList.add('fresh');
+  setTimeout(() => { layer.remove(); host.classList.remove('drinking'); value?.classList.remove('fresh'); }, 3900);
+}
+
 $('#shelf-list').addEventListener('click', e => {
   const btn = e.target.closest('[data-plant]');
   if (!btn) return;
   selected = btn.dataset.plant;
   $$('[data-plant]').forEach(b => b.setAttribute('aria-pressed', b === btn));
   renderDetail();
+  enterDetail();
 });
 $('#plant-detail').addEventListener('click', e => {
   const water = e.target.closest('[data-water]'), remove = e.target.closest('[data-remove]');
@@ -1388,7 +2006,9 @@ $('#plant-detail').addEventListener('click', e => {
     g.watered = Date.now();
     saveGarden();
     renderDetail();
-    $('[data-water]').focus({ preventScroll: true });
+    const btn = $('[data-water]');
+    btn.focus({ preventScroll: true });
+    playWatering($('.pd-photo'), btn, $('.pd-care dd'));
     toast(`Watered. Next check ${nextWater(g).toLowerCase()}`);
   }
   if (remove) removePlant(remove.dataset.remove);
@@ -1398,148 +2018,439 @@ addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const g = garden.find(x => x.id === selected), chart = $('#chart');
-    if (g && chart) drawChart(chart, g.history);
+    if (g && chart) drawChart(chart, g.history, !!g.sample);
   }, 120);
 });
 
 /* ==========================================================================
-   Plant scanner (simulated: no model, no upload)
+   Plant scanner
+   Photos are measured here in the browser (color, light, sharpness) and combined
+   with the person's answers by the rules below. No AI model is involved.
    States: idle -> ready -> scanning -> done
    ========================================================================== */
+const VIEWS = {
+  whole: { label: 'Whole plant', icon: 'sprout', title: 'Add a photo of the whole plant', tip: 'Step back until the pot and all the leaves fit.', why: 'Shows overall color, shape and drooping.' },
+  leaf: { label: 'Leaf', icon: 'leaf', title: 'Add a close-up of a leaf', tip: 'Fill the frame with the leaf that looks worst, in daylight.', why: 'Lets us measure yellow and brown areas.' },
+  under: { label: 'Underside', icon: 'bug', title: 'Turn a leaf over', tip: 'Pests and their eggs usually hide underneath.', why: 'The best place to spot pests early.' },
+  soil: { label: 'Soil', icon: 'droplets', title: 'Add a photo of the soil', tip: 'Shoot from above, with as little of the plant as possible.', why: 'Soil color hints at how wet it is.' },
+  stem: { label: 'Stem', icon: 'activity', title: 'Add a photo of the stem and base', tip: 'Get close to where the plant meets the soil.', why: 'Soft or dark stems can mean rot.' }
+};
+const VIEW_KEYS = Object.keys(VIEWS), LEAFY = ['leaf', 'under'];
+const ASK = {
+  soil: { q: 'How does the soil feel?', one: true, a: { dry: 'Dry', damp: 'Damp', wet: 'Soggy' } },
+  last: { q: 'When did you last water it?', one: true, a: { recent: 'Last 3 days', week: 'About a week ago', long: '2 weeks or more' } },
+  light: { q: 'How much light does it get?', one: true, a: { low: 'Dim corner', bright: 'Bright, no direct sun', direct: 'Direct sun' } },
+  signs: { q: 'Anything you’ve noticed?', one: false, a: { yellow: 'Yellow leaves', crisp: 'Crispy edges', droop: 'Drooping', spots: 'Spots', bugs: 'Bugs, webs or sticky leaves', soft: 'Soft stems', leggy: 'Long, bare stems' } }
+};
 const scan = {
   app: $('#scan-app'), stage: $('#stage'), drop: $('#dropzone'), preview: $('#preview'),
   img: $('#preview-img'), bg: $('#preview-bg'), file: $('#file'), analyze: $('#analyze'),
-  error: $('#scan-error'), status: $('#scan-status'), url: null, timer: null, load: 0, saved: false, recorded: false
+  error: $('#scan-error'), status: $('#scan-status'), ask: $('#ask'),
+  mode: 'single', view: 'whole', photos: {}, result: null, timer: null, load: 0, saved: false, recorded: false
 };
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 15 * 1024 * 1024;
-const SCAN_MS = 5200;
+const SCAN_MS = 3800;
+const shots = () => VIEW_KEYS.filter(k => scan.photos[k]).map(k => ({ view: k, ...scan.photos[k] }));
+const glide = (el, block = 'start') => el.scrollIntoView({ block, behavior: reducedMotion ? 'auto' : 'smooth' });
 
+$('#ask-plant').innerHTML = `<option value="">Not sure</option>${Object.entries(PLANTS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('')}`;
+$('#ask-groups').innerHTML = Object.entries(ASK).map(([name, g]) => `<fieldset><legend>${g.q}</legend><div class="chips">${Object.entries(g.a).map(([v, label]) =>
+  `<label><input type="${g.one ? 'radio' : 'checkbox'}" name="${name}" value="${v}"><span>${label}</span></label>`).join('')}</div></fieldset>`).join('');
+// A chosen answer can be clicked again to clear it.
+let armed = null;
+scan.ask.addEventListener('pointerdown', e => { const r = e.target.closest('input[type=radio]'); armed = r?.checked ? r : null; });
+scan.ask.addEventListener('click', e => { if (armed && e.target === armed) { armed.checked = false; armed = null; } });
+scan.ask.addEventListener('submit', e => e.preventDefault());
+function answers() {
+  const data = new FormData(scan.ask);
+  return { plant: data.get('plant') || '', soil: data.get('soil') || '', last: data.get('last') || '', light: data.get('light') || '', signs: data.getAll('signs') };
+}
+
+/* ---------- Measuring a photo ---------- */
+function measure(img, view) {
+  const size = 140, canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+  const px = ctx.getImageData(0, 0, size, size).data, gray = new Float32Array(size * size);
+  let green = 0, yellow = 0, brown = 0, light = 0, soil = 0, soilN = 0;
+  for (let i = 0; i < gray.length; i++) {
+    const r = px[i * 4] / 255, g = px[i * 4 + 1] / 255, b = px[i * 4 + 2] / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, sat = max ? d / max : 0;
+    let hue = !d ? 0 : max === r ? 60 * ((g - b) / d) : max === g ? 60 * (2 + (b - r) / d) : 60 * (4 + (r - g) / d);
+    if (hue < 0) hue += 360;
+    gray[i] = .299 * r + .587 * g + .114 * b;
+    light += gray[i];
+    if (hue >= 62 && hue < 175 && sat > .13 && max > .1) green++;
+    else if (hue >= 44 && hue < 62 && sat > .38 && max > .42) yellow++;
+    else if (hue >= 8 && hue < 62 && sat > .28 && max > .1 && max < .62) brown++;
+    const x = i % size, y = i / size | 0, middle = x > 28 && x < 112 && y > 28 && y < 112;
+    if (middle && !(hue >= 62 && hue < 175 && sat > .2)) { soil += gray[i]; soilN++; }
+  }
+  let sum = 0, sq = 0, n = 0;
+  for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
+    const i = y * size + x, v = 4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - size] - gray[i + size];
+    sum += v; sq += v * v; n++;
+  }
+  const all = gray.length, leaf = green + yellow + brown, pct = v => leaf ? Math.round(v / leaf * 100) : 0;
+  // Brown only counts in close-ups: in wider shots it is mostly pots, soil and furniture.
+  const close = LEAFY.includes(view), base = close ? leaf : green + yellow;
+  return {
+    seen: green / all > .05 || (close && leaf / all > .12),
+    green: close ? pct(green) : base ? Math.round(green / base * 100) : 0,
+    yellow: close ? pct(yellow) : base ? Math.round(yellow / base * 100) : 0,
+    brown: close ? pct(brown) : 0,
+    light: light / all, soil: soilN > 400 ? soil / soilN : null,
+    blurry: sq / n - (sum / n) ** 2 < .0006
+  };
+}
+function readPhoto({ view, read: m }) {
+  const notes = [], warn = [];
+  if (!m) return { notes: ['This photo could not be measured, so only your answers were used.'], warn, mix: false };
+  if (m.light < .16) warn.push('Quite dark. Daylight would give a truer reading.');
+  if (m.light > .93) warn.push('Very bright, so colors may be washed out.');
+  if (m.blurry) warn.push('Looks soft or blurry. A sharper photo would help.');
+  if (view === 'soil') {
+    if (m.soil === null) notes.push('Mostly leaves in the frame, so the soil could not be read.');
+    else notes.push(m.soil < .27 ? 'Dark soil, which often means it is still damp.' : m.soil > .48 ? 'Pale soil, which often means it has dried out.' : 'Medium soil color. Feel it with a finger to be sure.');
+    return { notes, warn, mix: false };
+  }
+  if (view === 'stem') { notes.push('Press the stem gently: it should feel firm, not soft or hollow.'); return { notes, warn, mix: false }; }
+  if (!m.seen) { warn.push('We couldn’t find much leaf in this photo. Try getting closer.'); return { notes, warn, mix: false }; }
+  if (view === 'under') notes.push('Look along the veins for webs, specks or cottony clumps.');
+  if (m.brown >= 10) notes.push(`About ${m.brown}% of the leaf color is brown, a sign of dry or damaged tissue.`);
+  if (m.yellow >= 12) notes.push(`About ${m.yellow}% reads as yellow.`);
+  if (m.brown < 10 && m.yellow < 12) notes.push('Mostly even green. A good sign.');
+  return { notes, warn, mix: true };
+}
+
+/* ---------- Turning it into advice ---------- */
+const CAUSES = {
+  over: { name: 'Too much water', icon: 'droplets', today: ['Stop watering and empty any water from the saucer.', 'Check that the pot has a drainage hole.'], week: ['Push a finger 2 to 3 cm into the soil every other day. Water only when that layer is dry.', 'If the soil still smells sour or stays wet, slide the plant out and cut away soft, brown roots.'], month: ['Repot into a faster-draining mix if the soil keeps staying wet.'] },
+  under: { name: 'Not enough water', icon: 'droplet', today: ['Water slowly until it runs out of the bottom, then let it drain.'], week: ['Check the soil twice this week. Very dry soil can need a second soak.'], month: ['Settle into checking the soil on the same day each week.'] },
+  dim: { name: 'Too little light', icon: 'sun', today: ['Move it closer to a window, out of harsh sun.'], week: ['Turn the pot a quarter turn so every side gets light.'], month: ['Look at the newest leaves: bigger, darker growth means the spot works.'] },
+  sun: { name: 'Too much direct sun', icon: 'sun', today: ['Move it back from the window or filter the light with a thin curtain.'], week: ['Watch for new pale or brown patches. Old ones won’t turn green again.'], month: ['Trim badly scorched leaves once new ones have grown.'] },
+  pests: { name: 'Pests', icon: 'bug', today: ['Move it away from your other plants.', 'Rinse the leaves well, especially underneath.'], week: ['Wipe the leaves with insecticidal soap and repeat after 5 to 7 days.'], month: ['Check the undersides weekly until you’ve seen nothing for three weeks.'] },
+  spot: { name: 'Leaf spot', icon: 'leaf', today: ['Remove the most marked leaves with clean scissors.'], week: ['Water the soil, not the leaves, and give the plant some space for air.'], month: ['If new spots keep appearing, ask a garden center about a suitable treatment.'] },
+  air: { name: 'Dry air or salt build-up', icon: 'leaf', today: ['Move it away from radiators and air vents.'], week: ['Flush the soil once with plenty of plain water and let it drain.'], month: ['Group plants together or use a humidifier when the heating is on.'] }
+};
+function advise(photos, a) {
+  const plant = PLANTS[a.plant || 'other'], sign = s => a.signs.includes(s), points = {}, why = {};
+  const add = (cause, n, reason) => { points[cause] = (points[cause] || 0) + n; (why[cause] ||= []).push(reason); };
+  const leafy = photos.filter(p => p.read?.seen && p.view !== 'soil' && p.view !== 'stem');
+  const brown = Math.max(0, ...leafy.map(p => p.read.brown)), yellow = Math.max(0, ...leafy.map(p => p.read.yellow));
+  const tone = photos.find(p => p.view === 'soil')?.read?.soil ?? null, likesDry = ['snake', 'aloe'].includes(a.plant);
+
+  if (a.soil === 'wet') add('over', 3, 'the soil feels soggy');
+  if (a.soil === 'damp' && a.last === 'long') add('over', 1.5, 'the soil is still damp two weeks after watering');
+  if (a.soil === 'damp' && likesDry) add('over', 1.5, `${plant.name} likes its soil to dry out fully`);
+  if (sign('soft')) add('over', 2.5, 'soft stems can mean rot');
+  if (sign('yellow') && a.soil !== 'dry') add('over', 1.5, 'you noticed yellow leaves');
+  if (yellow >= 12 && a.soil !== 'dry') add('over', 1, `${yellow}% of the leaf color reads as yellow`);
+  if (tone !== null && tone < .27 && a.soil !== 'dry') add('over', .5, 'the soil looks dark in your photo');
+  if (sign('droop') && a.soil === 'wet') add('over', 1, 'it droops although the soil is wet');
+
+  if (a.soil === 'dry' && !likesDry) add('under', 2, 'the soil feels dry');
+  if (a.last === 'long' && plant.days < 14 && a.soil !== 'damp' && a.soil !== 'wet') add('under', 1.5, 'it was last watered two weeks ago or more');
+  if (sign('droop') && a.soil !== 'wet' && a.soil !== 'damp') add('under', 1.5, 'it is drooping');
+  if (tone !== null && tone > .48 && a.soil !== 'wet') add('under', .5, 'the soil looks pale in your photo');
+  if (sign('yellow') && a.soil === 'dry') add('under', 1, 'leaves can yellow when the soil stays dry');
+
+  if (a.light === 'low') add('dim', ['snake', 'pothos', 'lily'].includes(a.plant) ? 1 : 2.5, 'it stands in a dim corner');
+  if (sign('leggy')) add('dim', 2, 'long, bare stems reach for light');
+  if (a.light === 'direct' && a.plant !== 'aloe') { add('sun', 2, 'it gets direct sun'); if (brown >= 10 || sign('spots')) add('sun', 1, 'there are marks on the leaves'); }
+  if (sign('bugs')) add('pests', 4, 'you saw bugs, webs or sticky leaves');
+  if (sign('spots')) add('spot', a.light === 'direct' ? 1.5 : 2.5, 'you noticed spots');
+  if (sign('crisp')) add('air', 2, 'the edges are crispy');
+  if (brown >= 10) {
+    const reason = `${brown}% of the leaf color is brown`;
+    if (a.soil === 'wet') add('over', 1, reason); else { add('air', 1.5, reason); if (a.soil === 'dry') add('under', 1, reason); }
+  }
+  // It can't be too wet and too dry at once: keep the better supported one.
+  if (points.over && points.under) delete points[points.over >= points.under ? 'under' : 'over'];
+
+  const causes = Object.entries(points).filter(([, n]) => n >= 1.5).sort((x, y) => y[1] - x[1]).slice(0, 3)
+    .map(([key, n]) => ({ key, ...CAUSES[key], power: n >= 4 ? 3 : n >= 2.5 ? 2 : 1, why: why[key] }));
+  const replies = ['soil', 'last', 'light'].filter(k => a[k]).length + (a.signs.length ? 1 : 0);
+  const scored = leafy.length > 0 || replies >= 2;
+  const loss = Object.values(points).reduce((s, n) => s + (n >= 1 ? Math.min(22, n * 5) : 0), 0) + Math.min(18, brown * .5) + Math.min(10, yellow * .25);
+  const score = scored ? Math.max(20, Math.min(97, Math.round(96 - loss))) : null;
+
+  const plan = { Today: [], 'This week': [], 'This month': [] };
+  causes.forEach((c, i) => { plan.Today.push(...c.today.slice(0, i ? 1 : 2)); plan['This week'].push(...c.week.slice(0, i ? 1 : 2)); plan['This month'].push(...c.month); });
+  if (!causes.length) plan.Today.push('Nothing urgent. Enjoy it, and wipe any dust off the leaves.');
+  if (!causes.some(c => c.key === 'over' || c.key === 'under')) plan['This week'].push(`Check the soil about every ${plant.days} days and water only when ${likesDry ? 'it is fully dry' : 'the top layer is dry'}.`);
+  plan['This month'].push('Scan again from the same spot to see whether the score moves.');
+  return { key: a.plant || 'other', plant, score, causes, plan, replies, photos, at: Date.now(),
+    state: score === null ? 'Not enough to score yet' : score >= 85 ? 'Looking healthy' : score >= 60 ? 'Needs a little attention' : 'Needs help soon' };
+}
+
+/* ---------- Photos and views ---------- */
+function renderScanner() {
+  const multi = scan.mode === 'multi', state = scan.app.dataset.state, busy = state === 'scanning';
+  const current = scan.photos[scan.view], list = shots(), v = VIEWS[scan.view];
+  $$('[data-mode]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.mode === scan.mode); b.disabled = busy; });
+  $('#mode-text').textContent = multi ? 'Add up to five views. Leaves, soil and stems each tell a different part of the story.' : 'A quick check from a single picture. Tell us what it shows.';
+  const views = $('#views');
+  views.className = `views ${scan.mode}`;
+  views.setAttribute('aria-label', multi ? 'Views of your plant' : 'What the photo shows');
+  views.innerHTML = VIEW_KEYS.map(k => {
+    const p = multi && scan.photos[k];
+    return `<button type="button" data-view-key="${k}" class="${p ? 'has' : ''}" aria-pressed="${k === scan.view}" aria-label="${VIEWS[k].label}${multi ? p ? ', photo added' : ', no photo yet' : ''}" ${busy ? 'disabled' : ''}>${p ? `<img class="cover" src="${p.url}" alt="">` : ''}${icon(p ? 'check' : VIEWS[k].icon)}<span>${VIEWS[k].label}</span></button>`;
+  }).join('');
+  scan.drop.hidden = !!current;
+  scan.preview.hidden = !current;
+  $('#drop-title').textContent = v.title;
+  $('#drop-tip').textContent = multi ? `${v.tip} You can drop several photos at once.` : v.tip;
+  scan.file.multiple = multi;
+  if (current) {
+    if (scan.img.getAttribute('src') !== current.url) { scan.img.classList.remove('img-failed'); scan.img.src = scan.bg.src = current.url; }
+    scan.img.alt = `Your photo: ${v.label}`;
+    $('#preview-label').textContent = v.label;
+  } else { scan.img.removeAttribute('src'); scan.bg.removeAttribute('src'); }
+  $('#remove').hidden = busy;
+  $('#samples').hidden = multi ? !!current || busy : !!list.length;
+  $('#file-info').hidden = !$('#samples').hidden;
+  const only = list[0];
+  $('#file-name').textContent = multi ? `${list.length} of ${VIEW_KEYS.length} views added` : only?.name || '';
+  $('#file-meta').textContent = multi ? (list.length < 3 ? 'Leaf and soil help the most' : 'Plenty to work with') : only ? `${only.meta}${only.w} × ${only.h}` : '';
+  scan.analyze.disabled = !list.length || busy;
+  $('#analyze-label').textContent = busy ? 'Analyzing…' : state === 'done' ? 'Analyze again' : multi && list.length > 1 ? `Analyze ${list.length} photos` : 'Analyze Plant';
+}
 function setScanState(state) {
   scan.app.dataset.state = state;
-  const hasPhoto = state !== 'idle';
-  scan.drop.hidden = hasPhoto;
-  scan.preview.hidden = !hasPhoto;
-  $('#samples').hidden = hasPhoto;
-  $('#file-info').hidden = !hasPhoto;
-  scan.analyze.disabled = state === 'idle' || state === 'scanning';
-  $('#analyze-label').textContent = { scanning: 'Analyzing…', done: 'Analyze again' }[state] || 'Analyze Plant';
   const view = state === 'ready' ? 'idle' : state;
-  $$('[data-view]').forEach(v => { v.hidden = v.dataset.view !== view; });
+  $$('[data-view]', $('.panel', scan.app)).forEach(v => { v.hidden = v.dataset.view !== view; });
+  $('#report').hidden = state !== 'done';
+  renderScanner();
+}
+/** Something changed, so an earlier result no longer applies. */
+function touchScan() {
+  clearInterval(scan.timer);
+  scan.result = null;
+  setScanState(shots().length ? 'ready' : 'idle');
 }
 function showScanError(message) {
   scan.error.hidden = !message;
   scan.error.innerHTML = message ? icon('triangle-alert') : '';
   scan.error.append(message || '');
 }
-function releasePhoto() {
-  clearInterval(scan.timer);
-  if (scan.url?.startsWith('blob:')) URL.revokeObjectURL(scan.url);
-  scan.url = null;
+function dropPhoto(view) {
+  const p = scan.photos[view];
+  if (p?.own) URL.revokeObjectURL(p.url);
+  delete scan.photos[view];
 }
 function resetScanner() {
   scan.load++;
-  releasePhoto();
-  scan.img.removeAttribute('src');
-  scan.bg.removeAttribute('src');
+  VIEW_KEYS.forEach(dropPhoto);
+  scan.view = 'whole';
   scan.file.value = '';
+  scan.saved = scan.recorded = false;
+  scan.ask.reset();
+  $('#report').innerHTML = '';
   showScanError('');
-  setScanState('idle');
+  touchScan();
 }
 
-/** Decode first, then swap it in, so a broken file never replaces a good photo. */
-function usePhoto(url, name, meta) {
-  const ticket = ++scan.load, probe = new Image();
-  showScanError('');
+/** Decode and measure first, then swap it in, so a broken file never replaces a good photo. */
+function usePhoto(view, url, name, meta, own) {
+  const ticket = scan.load, probe = new Image();
+  if (!own) probe.crossOrigin = 'anonymous'; // lets the canvas read our sample photos
   probe.onload = () => {
-    if (ticket !== scan.load) { if (url.startsWith('blob:')) URL.revokeObjectURL(url); return; }
-    releasePhoto();
-    scan.url = url;
-    scan.recorded = false;
-    scan.img.classList.remove('img-failed');
-    scan.img.src = scan.bg.src = url;
-    $('#file-name').textContent = $('#file-name').title = name;
-    $('#file-meta').textContent = `${meta}${probe.naturalWidth} × ${probe.naturalHeight}`;
-    setScanState('ready');
-    scan.status.textContent = `${name} is ready. Press Analyze Plant to start.`;
-    scan.analyze.focus({ preventScroll: true });
+    if (ticket !== scan.load || scan.app.dataset.state === 'scanning') { if (own) URL.revokeObjectURL(url); return; }
+    let read = null;
+    try { read = measure(probe, view); } catch { /* unreadable pixels: answers still count */ }
+    if (scan.mode === 'single') VIEW_KEYS.forEach(dropPhoto); else dropPhoto(view);
+    scan.photos[view] = { url, name, meta, own, read, img: probe, w: probe.naturalWidth, h: probe.naturalHeight };
+    scan.recorded = scan.saved = false;
+    touchScan();
+    scan.status.textContent = `${VIEWS[view].label} photo added.`;
   };
   probe.onerror = () => {
-    if (url.startsWith('blob:')) URL.revokeObjectURL(url);
-    if (ticket === scan.load) showScanError('That image could not be opened. Please try a different photo.');
+    if (own) URL.revokeObjectURL(url);
+    if (ticket === scan.load) showScanError(`${name} could not be opened. Please try a different photo.`);
   };
   probe.src = url;
 }
-function useFile(file) {
-  if (!file) return;
-  if (!TYPES.includes(file.type)) return showScanError('That file type isn’t supported. Please use a JPG, PNG or WEBP photo.');
-  if (file.size > MAX_BYTES) return showScanError('That photo is over 15 MB. Please choose a smaller one.');
-  const size = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
-  usePhoto(URL.createObjectURL(file), file.name, size + ', ');
+function useFiles(files) {
+  files = [...files];
+  if (!files.length) return;
+  showScanError('');
+  const empty = VIEW_KEYS.filter(k => k !== scan.view && !scan.photos[k]);
+  const places = scan.mode === 'multi' ? [scan.view, ...empty] : [scan.view];
+  const good = files.filter(f => {
+    if (!TYPES.includes(f.type)) showScanError(`${f.name} isn’t supported. Please use JPG, PNG or WEBP photos.`);
+    else if (f.size > MAX_BYTES) showScanError(`${f.name} is over 15 MB. Please choose a smaller one.`);
+    else return true;
+  });
+  if (good.length > places.length) showScanError(scan.mode === 'multi' ? `There was room for ${places.length} more, so the rest were left out.` : 'One photo at a time here. Switch to Multiple views to add more.');
+  good.slice(0, places.length).forEach((f, i) => {
+    const size = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB';
+    usePhoto(places[i], URL.createObjectURL(f), f.name, size + ', ', true);
+  });
 }
 
+$$('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+  if (btn.dataset.mode === scan.mode) return;
+  scan.mode = btn.dataset.mode;
+  showScanError('');
+  if (scan.mode === 'single' && shots().length) { // keep the photo on show
+    const keep = scan.photos[scan.view] ? scan.view : shots()[0].view;
+    VIEW_KEYS.filter(k => k !== keep).forEach(dropPhoto);
+    scan.view = keep;
+  }
+  touchScan();
+}));
+$('#views').addEventListener('click', e => {
+  const btn = e.target.closest('[data-view-key]');
+  if (!btn) return;
+  const key = btn.dataset.viewKey, from = scan.view;
+  scan.view = key;
+  if (scan.mode === 'single' && scan.photos[from] && key !== from) { // same photo, new label: measure it again
+    const p = scan.photos[from];
+    delete scan.photos[from];
+    try { p.read = measure(p.img, key); } catch { p.read = null; }
+    scan.photos[key] = p;
+    touchScan();
+  } else renderScanner();
+  $(`[data-view-key="${key}"]`).focus({ preventScroll: true });
+});
+
+/* ---------- Scanning and results ---------- */
 function startScan() {
-  setScanState('scanning');
+  scan.view = shots()[0].view;
   scan.saved = false;
-  scan.status.textContent = 'Simulated scan started.';
-  const steps = $$('#scan-steps li'), bar = $('#progress'), start = performance.now();
+  showScanError('');
+  setScanState('scanning');
+  scan.status.textContent = 'Checking your plant.';
+  const steps = $$('#scan-steps li'), bar = $('#progress'), list = shots(), start = performance.now();
+  let shown = 0;
   clearInterval(scan.timer);
   const tick = () => {
-    const t = Math.min(1, (performance.now() - start) / SCAN_MS);
-    const pct = Math.round((t - Math.sin(t * Math.PI * 4) / 28) * 100); // slight ease at each step
+    const t = Math.min(1, (performance.now() - start) / SCAN_MS), pct = Math.round(t * 100);
     $('#pct').textContent = pct;
     bar.setAttribute('aria-valuenow', pct);
-    bar.firstElementChild.style.transform = `scaleX(${pct / 100})`;
+    bar.firstElementChild.style.transform = `scaleX(${t})`;
     steps.forEach((li, i) => {
       li.classList.toggle('complete', t >= (i + 1) / steps.length);
       li.classList.toggle('active', t >= i / steps.length && t < (i + 1) / steps.length);
     });
-    if (t === 1) { clearInterval(scan.timer); scan.timer = setTimeout(showResult, 450); }
+    const at = Math.min(list.length - 1, Math.floor(t * list.length)); // visit every photo in turn
+    if (at !== shown) { shown = at; scan.view = list[at].view; renderScanner(); }
+    if (t === 1) { clearInterval(scan.timer); scan.timer = setTimeout(showResult, 350); }
   };
   scan.timer = setInterval(tick, 40);
   tick();
-  if (innerWidth <= 1020) scan.stage.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+  if (innerWidth <= 1020) glide(scan.stage);
 }
 
 function showResult() {
+  const r = scan.result = advise(shots(), answers()), top = r.causes[0], save = $('#save-scan');
+  const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  $('#result-basis').textContent = `${count(r.photos.length, 'photo')}, ${count(r.replies, 'answer')}`;
+  $('#result-kind').textContent = r.key === 'other' ? 'Your plant' : 'You told us it’s a';
+  $('#result-title').textContent = r.key === 'other' ? 'Plant check' : r.plant.name;
+  $('#result-state').textContent = r.state;
+  $('#result-issue').innerHTML = top ? `${icon(top.icon)}<div><p class="k">Most likely</p><b>${top.name}</b></div>` : `${icon('circle-check')}<div><p class="k">${r.score === null ? 'One more thing' : 'Good news'}</p><b>${r.score === null ? 'Add a leaf photo or two answers to get a score' : 'No clear problem found'}</b></div>`;
+  $('#result-issue').classList.toggle('calm', !top);
+  const same = garden.filter(g => !g.sample && g.key === r.key);
+  $('#save-to').innerHTML = `${same.map(g => `<option value="${esc(g.id)}">${r.plant.name}, added ${shortDate(g.added)}</option>`).join('')}<option value="">A new plant</option>`;
+  $('#save-field').hidden = !same.length;
+  save.disabled = false;
+  $('span', save).textContent = 'Save to My Plants';
+  scan.view = (r.photos.find(p => p.view === 'leaf') || r.photos[0]).view;
+  renderReport(r);
   setScanState('done');
   recordUpload();
   updateKeepHint();
-  $$('.recs input').forEach(box => { box.checked = false; });
-  const save = $('#save-scan');
-  save.disabled = false;
-  $('span', save).textContent = 'Save to My Plants';
-  drawMeter($('#result-meter'), 78);
-  countUp($('#result-score'), 78, 1100);
-  scan.status.textContent = 'Example result ready: Monstera Deliciosa, health score 78 out of 100, possible overwatering.';
+  drawMeter($('#result-meter'), r.score || 0);
+  if (r.score === null) $('#result-score').textContent = '–'; else countUp($('#result-score'), r.score, 1100);
+  scan.status.textContent = `Result ready: ${r.score === null ? 'not enough to score yet' : `health score ${r.score} out of 100`}. ${top ? `Most likely: ${top.name}.` : 'No clear problem found.'}`;
   $('#result-title').focus({ preventScroll: true });
-  if (innerWidth <= 1020) $('.panel').scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+  if (innerWidth <= 1020) glide($('.panel', scan.app));
 }
 
-/** Small copy of the user's photo, so the collection survives a reload. */
-function thumbnail() {
-  return scan.url.startsWith('blob:') ? shrink(scan.img, 640) : scan.url;
+function renderReport(r) {
+  const missing = VIEW_KEYS.filter(k => !scan.photos[k]), colors = { green: '#5E9A55', yellow: '#D9B93B', brown: '#8A5A34' };
+  $('#report').innerHTML = `
+    <div class="report-head"><div><h3 id="report-title" tabindex="-1">Your full report</h3><p>${r.causes.length ? 'What your photos and answers point to, and what to do about it.' : 'Nothing worrying came up. Here is what we looked at and how to keep it that way.'}</p></div>
+      <button class="btn btn-quiet" type="button" id="copy-report">Copy report</button></div>
+    <div><h4>What each photo shows</h4><ul class="r-photos">${r.photos.map(p => {
+      const t = readPhoto(p), parts = Object.keys(colors).filter(c => t.mix && p.read[c] > 0);
+      return `<li><div class="pic"><img class="cover" src="${p.url}" alt=""></div><b>${VIEWS[p.view].label}</b>${parts.length ? `
+        <div class="mix" aria-hidden="true">${parts.map(c => `<i style="flex:${p.read[c]};--c:${colors[c]}"></i>`).join('')}</div>
+        <div class="mix-key">${parts.map(c => `<span style="--c:${colors[c]}">${c[0].toUpperCase() + c.slice(1)} ${p.read[c]}%</span>`).join('')}</div>` : ''}
+        ${t.notes.map(n => `<p>${n}</p>`).join('')}${t.warn.map(n => `<p class="warn">${n}</p>`).join('')}</li>`;
+    }).join('')}</ul></div>
+    <div class="r-cols">
+      <div><h4>${r.causes.length ? 'What it could be' : 'No clear problem'}</h4>${r.causes.length ? `<ul class="causes">${r.causes.map(c => `
+        <li><div class="row"><b>${c.name}</b><span class="power"><i class="on"></i><i class="${c.power > 1 ? 'on' : ''}"></i><i class="${c.power > 2 ? 'on' : ''}"></i><span>${['Slight', 'Some', 'Strong'][c.power - 1]} signs</span></span></div><p>Because ${c.why.length > 1 ? c.why.slice(0, -1).join(', ') + ' and ' + c.why.at(-1) : c.why[0]}.</p></li>`).join('')}</ul>` : '<p class="fw-soft">If something still looks off to you, go back and tell us what you noticed. Your eye catches things a photo can’t.</p>'}</div>
+      <div><h4>Your care plan</h4><div class="plan recs" style="margin:0">${Object.entries(r.plan).filter(([, l]) => l.length).map(([when, l]) => `<div><h5>${when}</h5><ul>${l.map(x => `<li><label><input type="checkbox"><span>${x}</span></label></li>`).join('')}</ul></div>`).join('')}</div></div>
+    </div>
+    ${missing.length ? `<div><h4>Go deeper with another view</h4><div class="more-views">${missing.slice(0, 3).map(k => `<button type="button" data-add-view="${k}">${icon(VIEWS[k].icon)}<div><b>${VIEWS[k].title}</b><span>${VIEWS[k].why}</span></div>${icon('plus')}</button>`).join('')}</div></div>` : ''}`;
 }
-
-scan.drop.addEventListener('click', () => scan.file.click());
-scan.file.addEventListener('change', () => { useFile(scan.file.files[0]); scan.file.value = ''; });
-scan.analyze.addEventListener('click', startScan);
-$('#remove').addEventListener('click', () => { resetScanner(); scan.status.textContent = 'Image removed.'; $('#browse').focus({ preventScroll: true }); });
-$('#scan-again').addEventListener('click', () => {
-  resetScanner();
-  scan.app.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
-  $('#browse').focus({ preventScroll: true });
+function reportText(r) {
+  return [`GREENERY report, ${shortDate(r.at)}`, `${r.plant.name}: ${r.score === null ? 'not scored' : r.score + '/100'} (${r.state})`, '',
+    ...r.photos.map(p => `${VIEWS[p.view].label}: ${readPhoto(p).notes.join(' ')}`), '',
+    ...(r.causes.length ? ['What it could be:', ...r.causes.map(c => `- ${c.name}: ${c.why.join('; ')}`)] : ['No clear problem found.']), '',
+    ...Object.entries(r.plan).flatMap(([when, l]) => l.length ? [when + ':', ...l.map(x => `- ${x}`), ''] : []),
+    'A guide based on color measurements and answers, not an expert diagnosis.'].join('\n');
+}
+$('#report').addEventListener('click', async e => {
+  const more = e.target.closest('[data-add-view]');
+  if (more) {
+    scan.mode = 'multi';
+    scan.view = more.dataset.addView;
+    touchScan();
+    glide(scan.app);
+    $('#browse').focus({ preventScroll: true });
+  }
+  if (e.target.closest('#copy-report')) {
+    try { await navigator.clipboard.writeText(reportText(scan.result)); toast('Report copied'); }
+    catch { toast('Copying isn’t allowed in this browser'); }
+  }
 });
+
+/** The best picture of the plant, small enough to keep. */
+function coverPhoto() {
+  const p = shots()[0];
+  return p.own ? shrink(p.img, 640) : p.url;
+}
+$('#save-scan').addEventListener('click', e => {
+  const r = scan.result, btn = e.currentTarget;
+  if (scan.saved || !r) return;
+  scan.saved = true;
+  const target = garden.find(g => g.id === $('#save-to').value), points = r.score === null ? [] : [r.score];
+  if (target) {
+    target.history = [...target.history, ...points];
+    target.check = 1;
+    selected = target.id;
+    const stored = saveGarden();
+    renderGarden();
+    toast(stored ? `Scan added to your ${r.plant.name}` : 'Added for now, but this browser’s storage is full or blocked.');
+  } else {
+    const ago = { recent: 2, week: 7, long: 16 }[answers().last];
+    addPlant({ key: r.key, scan: true, check: 1, history: points, photo: coverPhoto(), watered: ago ? Date.now() - ago * DAY : null });
+  }
+  btn.disabled = true;
+  $('span', btn).textContent = 'Saved';
+});
+
+scan.drop.addEventListener('click', e => $(e.target.closest('#shoot') ? '#camera' : '#file').click());
+[scan.file, $('#camera')].forEach(input => input.addEventListener('change', () => { useFiles(input.files); input.value = ''; }));
+scan.analyze.addEventListener('click', startScan);
+$('#remove').addEventListener('click', () => { dropPhoto(scan.view); showScanError(''); touchScan(); scan.status.textContent = 'Image removed.'; $('#browse').focus({ preventScroll: true }); });
+$('#see-report').addEventListener('click', () => { glide($('#report')); $('#report-title').focus({ preventScroll: true }); });
+$('#edit-scan').addEventListener('click', () => { touchScan(); $('#ask-plant').focus({ preventScroll: true }); });
+$('#scan-again').addEventListener('click', () => { resetScanner(); glide(scan.app); $('#browse').focus({ preventScroll: true }); });
 $('#samples').addEventListener('click', e => {
   const btn = e.target.closest('[data-sample]');
-  if (btn) usePhoto(`https://images.unsplash.com/photo-${btn.dataset.sample}?w=1400&q=82&auto=format`, btn.dataset.name, 'Sample photo, ');
-});
-$('#save-scan').addEventListener('click', e => {
-  if (scan.saved) return;
-  scan.saved = true;
-  addPlant({ key: 'monstera', scan: true, history: [78], photo: thumbnail() });
-  e.currentTarget.disabled = true;
-  $('span', e.currentTarget).textContent = 'Saved';
+  if (!btn) return;
+  showScanError('');
+  scan.view = btn.dataset.view;
+  usePhoto(scan.view, `https://images.unsplash.com/photo-${btn.dataset.sample}?w=1400&q=82&auto=format`, btn.dataset.name, 'Sample photo, ', false);
 });
 
 // Drag and drop. Drops that miss the scanner must not navigate the page away.
@@ -1553,15 +2464,16 @@ scan.stage.addEventListener('drop', e => {
   dragDepth = 0;
   setOver(false);
   if (!canDrop()) return;
-  if (e.dataTransfer.files.length) useFile(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files.length) useFiles(e.dataTransfer.files);
   else showScanError('Please drop an image file saved on your computer.');
 });
+renderScanner();
 
 /* ==========================================================================
    Dialogs
    ========================================================================== */
 const DIALOGS = {
-  about: { title: 'About GREENERY', text: 'GREENERY helps people understand the plants they live with: what they are, how they are doing and what they need next. This is an early prototype, so scans show an example result rather than a real diagnosis.', action: 'Try the scanner', href: '#scanner' },
+  about: { title: 'About GREENERY', text: 'GREENERY helps people understand the plants they live with: what they are, how they are doing and what they need next. Scans measure the colors in your photos and combine them with your answers, so treat them as a guide rather than an expert diagnosis.', action: 'Try the scanner', href: '#scanner' },
   contact: { title: 'Say hello', text: 'Questions, ideas or a plant you are worried about? Write to us at hello@greenery.example.', action: 'Send an email', href: 'mailto:hello@greenery.example' }
 };
 const dialog = $('#dialog');
@@ -1578,6 +2490,493 @@ document.addEventListener('click', e => {
 dialog.addEventListener('click', e => {
   if (e.target === dialog || e.target.closest('[data-close], a')) dialog.close();
 });
+
+/* ==========================================================================
+   Feature windows
+   ========================================================================== */
+const pic = (id, alt = '', w = 800, h = 600) => `<img class="cover" src="${photo(id, w, h)}" alt="${alt}">`;
+const PROTO = '<p class="fw-proto">Scans combine color measurements with your answers. A helpful guide, not a diagnosis.</p>';
+
+/** A photo with points to press; the caption explains the chosen one. */
+const spotPhoto = (id, alt, spots, beam) => `
+  <div class="fw-photo">${pic(id, alt, 1200, 900)}${beam ? '<div class="beam" aria-hidden="true"></div>' : ''}
+    ${spots.map((s, i) => `<button class="fw-dot" type="button" style="left:${s.x}%;top:${s.y}%" data-spot="${i}" aria-pressed="${!i}" aria-label="${s.title}"></button>`).join('')}
+    <div class="fw-caption" id="fw-caption" aria-live="polite"><span><b>${spots[0].title}</b>${spots[0].text}</span></div>
+  </div>`;
+const tiles = list => `<div class="fw-grid">${list.map((t, i) => `<article class="fw-tile fw-r" style="--d:${i % 3 * .08}s">${t.img ? `<div class="pic">${pic(t.img, '', 640, 420)}</div>` : ''}<div>${t.icon ? icon(t.icon) : ''}<h3>${t.title}</h3><p>${t.text}</p></div></article>`).join('')}</div>`;
+
+const FEATURES = {
+  identify: {
+    title: 'AI Plant Identification', icon: 'scan-search', thumb: '1643819131782-474a409da244',
+    lead: 'A plant’s name unlocks everything else: how much to water, where to put it and what can go wrong. Leaves carry most of the clues. Press a point on the photo to see what they give away.',
+    action: ['Scan a plant', '#scanner', 'scan-line'], proto: true,
+    spots: [
+      { x: 78, y: 27, title: 'Splits and holes', text: 'Deep cuts and gaps that appear as leaves mature are the classic sign of a monstera.' },
+      { x: 45, y: 15, title: 'Outline and midrib', text: 'A broad heart shape with one strong central vein narrows the search quickly.' },
+      { x: 27, y: 58, title: 'New growth', text: 'Young leaves are paler and softer, so it helps to compare them with older ones.' }],
+    visual() { return spotPhoto('1604866830513-d54766457f45', 'Large split monstera leaves with one pale young leaf', this.spots, true); },
+    body: () => `
+      <section class="fw-section"><h2 class="fw-r">Six plants and what gives them away</h2>
+        ${tiles([['monstera', 'Large leaves with deep splits and holes.'], ['snake', 'Stiff, upright blades with darker bands.'], ['lily', 'Glossy leaves and a white hood around each flower.'], ['fiddle', 'Wide, violin-shaped leaves with pale veins.'], ['aloe', 'Thick, fleshy leaves with small teeth along the edge.'], ['pothos', 'Trailing stems and heart-shaped leaves, often marbled.']].map(([k, text]) => ({ img: PLANTS[k].img, title: PLANTS[k].name, text })))}
+      </section>
+      <section class="fw-section"><h2 class="fw-r">Take a photo that’s easy to read</h2>
+        ${tiles([{ icon: 'sun', title: 'Use daylight', text: 'Stand near a window and switch the flash off, so colors stay true.' }, { icon: 'leaf', title: 'Fill the frame', text: 'Show one or two whole leaves, not the entire room.' }, { icon: 'camera', title: 'Hold it steady', text: 'Tap the leaf to focus. Sharp veins and edges help most.' }])}
+      </section>`
+  },
+  disease: {
+    title: 'Disease Detection', icon: 'bug', thumb: '1516705198897-92e9f77eff6c',
+    lead: 'Plants show stress on their leaves long before they give up. Learn where to look, what the marks often mean and what to try first.',
+    action: ['Check a plant', '#scanner', 'scan-line'], proto: true,
+    spots: [
+      { x: 49, y: 27, title: 'Dry brown patches', text: 'Dead tissue that won’t turn green again. What matters is whether the patch keeps growing.' },
+      { x: 78, y: 64, title: 'Crisp edges', text: 'Often dry air, missed waterings or a build-up of fertilizer salts.' },
+      { x: 50, y: 63, title: 'Healthy tissue', text: 'Still green and firm, so this leaf is still feeding the plant. No need to cut it off yet.' }],
+    visual() { return spotPhoto('1516705198897-92e9f77eff6c', 'Monstera leaf with dry, brown edges', this.spots, true); },
+    body: () => `
+      <section class="fw-section"><h2 class="fw-r">What the signs can mean</h2>
+        <p class="fw-soft fw-r">Several problems look alike, so treat these as a starting point and check the soil and the undersides of leaves too.</p>
+        <ul class="fw-signs">${[['Yellow lower leaves', 'Overwatering, if the soil is still wet', 'Let the top soil dry and make sure the pot drains.'], ['Brown, crisp edges', 'Dry air, thirst or fertilizer salts', 'Water evenly and flush the soil with plain water.'], ['Pale speckles and fine webs', 'Spider mites', 'Keep it apart from other plants and rinse the leaves well.'], ['White, cottony clumps', 'Mealybugs', 'Dab them with a cotton bud dipped in rubbing alcohol.'], ['Spots with a yellow ring', 'Fungal or bacterial leaf spot', 'Remove marked leaves and keep the others dry.']].map(([sign, cause, fix]) => `<li class="fw-r"><h3>${sign}</h3><p><b>Often means</b>${cause}</p><p><b>Try first</b>${fix}</p></li>`).join('')}</ul>
+      </section>
+      <section class="fw-section"><h2 class="fw-r">Compare with a healthy leaf</h2>
+        <div class="fw-pair">
+          <figure class="fw-r"><div class="pic">${pic('1604866830513-d54766457f45', 'Healthy green monstera leaves')}</div><figcaption><b>Healthy.</b> Even color, clean edges and natural splits.</figcaption></figure>
+          <figure class="fw-r" style="--d:.12s"><div class="pic">${pic('1516705198897-92e9f77eff6c', 'Monstera leaf with brown, dry patches')}</div><figcaption><b>Stressed.</b> Faded color with brown patches starting at the edge.</figcaption></figure>
+        </div>
+      </section>`
+  },
+  care: {
+    title: 'Smart Care Recommendations', icon: 'hand-heart', thumb: '1721908406342-b216fb7a0d0f',
+    lead: 'A snake plant and a peace lily can share a shelf and still want very different things. Good advice starts with the plant in front of you, then adjusts to its light, its soil and the season.',
+    action: ['Browse the library', '#library', 'leaf'],
+    visual: () => `<div class="fw-photo">${pic('1721908406342-b216fb7a0d0f', 'Tall fiddle leaf fig in a bright living room', 1200, 900)}</div>`,
+    body: () => `
+      <section class="fw-section"><h2 class="fw-r">Pick a plant, see its rhythm</h2>
+        <div class="fw-picks fw-r" role="group" aria-label="Choose a plant">${Object.entries(PLANTS).map(([k, p], i) => `<button type="button" data-care="${k}" aria-pressed="${!i}">${p.name}</button>`).join('')}</div>
+        <div class="fw-plan fw-r" id="fw-plan" aria-live="polite">${carePlan('monstera')}</div>
+      </section>
+      <section class="fw-section"><h2 class="fw-r">What changes the plan</h2>
+        ${tiles([{ icon: 'sun', title: 'Light', text: 'More light means faster growth and thirstier soil. A plant in a dim corner needs water less often.' }, { icon: 'droplets', title: 'Soil', text: 'Push a finger 2 to 3 cm into the soil. What you feel there beats any schedule.' }, { icon: 'refresh-cw', title: 'Season', text: 'Most houseplants slow down in winter. Water less and hold the fertilizer until spring.' }])}
+        <p class="fw-soft fw-r">Living with pets? All six of these plants can make cats and dogs ill if chewed, so keep them out of reach.</p>
+      </section>`
+  },
+  track: {
+    title: 'Plant Health Tracking', icon: 'activity', thumb: '1700213040248-254e9267dd3e',
+    lead: 'One look tells you how a plant is doing today. Several weeks of scores tell you whether your care is working, and they catch a slow decline before it’s obvious.',
+    action: ['Open My Plants', '#my-plants', 'sprout'],
+    visual: () => `<div class="fw-photo">${pic('1700213040248-254e9267dd3e', 'Young monstera in a cream pot', 1200, 900)}<div class="fw-caption"><b>Example score: 92 / 100</b><div class="meter" id="fw-meter" style="margin-top:8px" aria-hidden="true"></div></div></div>`,
+    body: () => `
+      <section class="fw-section"><h2 class="fw-r">Three plants, eight weeks</h2>
+        <p class="fw-soft fw-r">Example data. Move across the chart to read each week.</p>
+        <div class="fw-picks fw-r" role="group" aria-label="Choose an example plant">${seed().map((g, i) => `<button type="button" data-trend="${i}" aria-pressed="${!i}">${PLANTS[g.key].name}</button>`).join('')}</div>
+        <div class="fw-chartbox fw-r"><div class="chart" id="fw-chart" tabindex="0" role="img"></div><p id="fw-story" aria-live="polite"></p></div>
+      </section>
+      <section class="fw-section"><h2 class="fw-r">How to read the score</h2>
+        <ul class="fw-bands">
+          <li class="fw-r" style="--c:#B9683F"><b>Below 60</b><span>Struggling. Check roots, soil and pests soon.</span></li>
+          <li class="fw-r" style="--c:#7FA877;--d:.15s"><b>60 to 84</b><span>Needs a little attention. Change one thing at a time.</span></li>
+          <li class="fw-r" style="--c:#214B38;--d:.3s"><b>85 and up</b><span>Looking healthy. Keep going.</span></li>
+        </ul>
+      </section>
+      <section class="fw-section"><h2 class="fw-r">Make every score comparable</h2>
+        ${tiles([{ icon: 'camera', title: 'Same spot', text: 'Photograph the plant from the same side and distance each time.' }, { icon: 'sun', title: 'Same light', text: 'Morning light one week and a lamp the next can look like a color change.' }, { icon: 'droplet', title: 'Log your watering', text: 'Mark it in My Plants to see when the next check is due.' }])}
+      </section>`
+  }
+};
+/* ---------- A window for every library plant ---------- */
+const PLANT_NOTES = {
+  monstera: { theme: 'light', from: 'Southern Mexico to Panama', lead: 'In the rainforest it climbs tree trunks toward the light, and its leaves split as they grow. Give it something to climb at home and it will reward you with bigger, more dramatic leaves.',
+    soil: 'A chunky, airy mix that drains fast.', air: 'Likes some humidity, but copes with normal rooms.',
+    signs: [['New leaves without splits', 'A young plant or too little light', 'Move it nearer a bright window and be patient.'], ['Yellow lower leaves', 'Soil that stays wet', 'Let the top few centimeters dry before watering.'], ['Brown, crisp edges', 'Dry air or uneven watering', 'Water evenly and keep it away from radiators.']] },
+  snake: { theme: 'disease', from: 'Tropical West Africa', lead: 'It stores water in its thick leaves, so it shrugs off a missed watering or a long holiday. Too much care is the only thing that really troubles it.',
+    soil: 'A gritty cactus or succulent mix.', air: 'Happy in dry indoor air.',
+    signs: [['Soft, mushy base', 'Root rot from too much water', 'Cut away soft parts and repot in dry, gritty soil.'], ['Wrinkled leaves', 'Thirst', 'Water deeply once, then let the soil dry out fully.'], ['Leaves flopping over', 'Low light or wet soil', 'Give it more light and check the roots.']] },
+  lily: { theme: 'light', from: 'Colombia and Venezuela', lead: 'A forest-floor plant that is used to shade and steady moisture. It droops dramatically when thirsty, then usually stands back up within hours of a drink.',
+    soil: 'A rich mix that holds a little moisture.', air: 'Enjoys humidity, so bathrooms with a window suit it.',
+    signs: [['Whole plant drooping', 'Thirst, if the soil is dry', 'Water well and let the extra drain away.'], ['Brown leaf tips', 'Dry air or minerals in tap water', 'Try rainwater or filtered water.'], ['No flowers', 'Too little light', 'Move it closer to a window, out of direct sun.']] },
+  fiddle: { theme: 'care', from: 'Western and Central Africa', lead: 'A rainforest tree with big, violin-shaped leaves and strong opinions. Find it a bright spot, keep your routine steady and avoid moving it around.',
+    soil: 'A well-draining mix in a pot with holes.', air: 'Dislikes drafts and sudden changes.',
+    signs: [['Dropping leaves', 'A recent move, draft or cold', 'Pick one bright spot and leave it there.'], ['Dark brown patches', 'Roots sitting in wet soil', 'Let the top soil dry and check the drainage.'], ['Leaning to one side', 'Reaching for the light', 'Turn the pot a little each time you water.']] },
+  aloe: { theme: 'light', from: 'The Arabian Peninsula', lead: 'A desert succulent that keeps its water in plump, gel-filled leaves. Give it plenty of light and a proper dry spell between drinks.',
+    soil: 'A sandy cactus mix and a pot that drains.', air: 'Dry air is no problem at all.',
+    signs: [['Soft, brown leaves', 'Too much water', 'Stop watering and let the soil dry completely.'], ['Thin, curled leaves', 'Thirst', 'Water deeply, then wait until the soil is dry again.'], ['Red or brown tint', 'Sudden strong sun', 'Move it back a little and build up the sun slowly.']] },
+  pothos: { theme: 'disease', from: 'Mo’orea, French Polynesia', lead: 'One of the most forgiving houseplants there is. It trails from shelves, climbs if you let it, and grows new plants from cuttings in a glass of water.',
+    soil: 'Any well-draining houseplant mix.', air: 'Adapts to most rooms.',
+    signs: [['Marbling fading to green', 'Too little light', 'Move it somewhere brighter, out of direct sun.'], ['Long, bare stems', 'Low light and no trimming', 'Trim just above a leaf and it will branch out.'], ['Yellow leaves', 'Soil that stays wet', 'Wait until the top soil is dry before watering.']] }
+};
+const dayStrip = days => `<div class="fw-days" aria-hidden="true">${Array.from({ length: 21 }, (_, i) => `<i class="${i % days ? '' : 'on'}" style="--n:${i}"></i>`).join('')}</div><p class="fw-ends" aria-hidden="true"><span>Today</span><span>Day 21</span></p>`;
+Object.entries(PLANT_NOTES).forEach(([key, n]) => {
+  const p = PLANTS[key];
+  FEATURES['plant-' + key] = {
+    title: p.name, icon: 'leaf', thumb: p.img, lead: n.lead, theme: n.theme, save: key,
+    visual: () => `<div class="fw-photo">${pic(p.img, p.alt, 1200, 900)}<div class="fw-caption" style="min-height:0"><b>${p.latin}</b>Native to: ${n.from}</div></div>`,
+    body: () => `
+      <section class="fw-section"><h2 class="fw-r">What it likes</h2>
+        ${tiles([{ icon: 'sun', title: 'Light', text: p.light + '.' }, { icon: 'sprout', title: 'Soil', text: n.soil }, { icon: 'leaf', title: 'Air', text: n.air }])}
+      </section>
+      <section class="fw-section"><h2 class="fw-r">Its watering rhythm</h2>
+        <p class="fw-soft fw-r">${p.water}. Check the soil about every ${p.days} days and water only if it’s dry enough.</p>
+        <div class="fw-chartbox fw-r">${dayStrip(p.days)}</div>
+      </section>
+      <section class="fw-section"><h2 class="fw-r">If something looks off</h2>
+        <ul class="fw-signs">${n.signs.map(([sign, cause, fix]) => `<li class="fw-r"><h3>${sign}</h3><p><b>Often means</b>${cause}</p><p><b>Try first</b>${fix}</p></li>`).join('')}</ul>
+        <p class="fw-soft fw-r">Toxic to cats and dogs if chewed, so keep it out of their reach.</p>
+      </section>`
+  };
+});
+
+const TRENDS = [
+  'Up from 74 to 92. The small dips along the way are normal; the direction is what counts.',
+  'Hardly moves, between 89 and 95. A steady line like this means you can leave well alone.',
+  'Slid to 70 by week five, then recovered to 83. This is the kind of dip that’s easy to miss day to day.'
+];
+
+function carePlan(key) {
+  const p = PLANTS[key], days = 21;
+  return `<div class="pic">${pic(p.img, p.alt, 600, 760)}</div>
+    <div><h3>${p.name}</h3>
+      <dl><div><dt>Water</dt><dd>${p.water}</dd></div><div><dt>Light</dt><dd>${p.light}</dd></div><div><dt>Difficulty</dt><dd>${p.level}</dd></div></dl>
+      <p class="fw-soft">Soil checks over three weeks, about every ${p.days} days</p>
+      <div class="fw-days" aria-hidden="true">${Array.from({ length: days }, (_, i) => `<i class="${i % p.days ? '' : 'on'}" style="--n:${i}"></i>`).join('')}</div>
+      <p class="fw-ends" aria-hidden="true"><span>Today</span><span>Day 21</span></p></div>`;
+}
+
+const win = { box: $('#feature-win'), panel: $('#fw'), scroll: $('#fw-scroll'), key: '', trend: 0, closing: false, seen: null };
+const featureCard = key => $(`[data-feature="${key}"]`);
+
+function showTrend(i, animate = true) {
+  const data = seed()[i].history, el = $('#fw-chart');
+  win.trend = i;
+  drawChart(el, data);
+  el.setAttribute('aria-label', `Example health score for ${PLANTS[seed()[i].key].name} over ${data.length} weeks: ${data.join(', ')}`);
+  $('#fw-story').textContent = TRENDS[i];
+  if (animate) traceChart(el);
+}
+
+function fillFeature(key) {
+  const f = FEATURES[key], isPlant = k => k.startsWith('plant-'), keys = Object.keys(FEATURES).filter(k => isPlant(k) === isPlant(key)), next = keys[(keys.indexOf(key) + 1) % keys.length], theme = f.theme || key, tone = theme === 'disease' ? 'btn-lime' : 'btn-dark', [label, href, glyph] = f.action || [];
+  win.key = key;
+  win.panel.dataset.theme = theme;
+  win.scroll.innerHTML = `
+    <div class="fw-hero">
+      <div class="fw-r">${icon(f.icon)}<h2 id="fw-title" tabindex="-1">${f.title}</h2><p class="fw-lead">${f.lead}</p>
+        ${f.save ? `<button class="btn ${tone}" type="button" data-save="${f.save}"></button>` : `<a class="btn ${tone}" href="${href}">${icon(glyph)}${label}</a>`}${f.proto ? PROTO : ''}</div>
+      <div class="fw-r" style="--d:.12s">${f.visual()}</div>
+    </div>
+    ${f.body()}
+    <button class="fw-next fw-r" type="button" data-next="${next}"><img src="${photo(FEATURES[next].thumb, 240, 190)}" alt=""><span><small>Up next</small><b>${FEATURES[next].title}</b></span>${icon('arrow-right')}</button>`;
+  win.scroll.scrollTop = 0;
+  win.seen?.disconnect();
+  win.seen = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    target.classList.add('in');
+    win.seen.unobserve(target);
+    if (target.contains($('#fw-chart'))) showTrend(0);
+  }), { root: win.scroll, rootMargin: '0px 0px -6% 0px' });
+  $$('.fw-r', win.scroll).forEach(el => win.seen.observe(el));
+  if (f.save) syncSaveButtons();
+  if ($('#fw-meter')) drawMeter($('#fw-meter'), 92);
+  $('#fw-title').focus({ preventScroll: true });
+}
+
+/** Keyframes that grow the window out of its card, or fade it if the card is off screen. */
+function morphFrames(key) {
+  const c = featureCard(key).getBoundingClientRect(), p = win.panel;
+  const onScreen = c.width && c.bottom > 0 && c.top < innerHeight;
+  const from = onScreen ? {
+    transform: `translate(${c.left + c.width / 2 - innerWidth / 2}px, ${c.top + c.height / 2 - innerHeight / 2}px)`,
+    clipPath: `inset(${Math.max(0, (p.offsetHeight - c.height) / 2)}px ${Math.max(0, (p.offsetWidth - c.width) / 2)}px round 24px)`
+  } : { transform: 'translate(0px, 48px)', clipPath: 'inset(0px 0px round 24px)' };
+  return [{ ...from, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(0px, 0px)', clipPath: 'inset(-90px -90px round 28px)', opacity: 1 }];
+}
+function openFeature(key) {
+  if (win.box.open) return;
+  $('.feature-open', featureCard(key)).focus({ preventScroll: true }); // closing returns focus here
+  win.box.showModal();
+  fillFeature(key);
+  if (!reducedMotion) win.panel.animate(morphFrames(key), { duration: 720, easing: 'cubic-bezier(.22, .8, .26, 1)' });
+}
+function closeFeature() {
+  if (win.closing || !win.box.open) return;
+  if (reducedMotion) return win.box.close();
+  win.closing = true;
+  win.box.classList.add('closing-now');
+  const anim = win.panel.animate(morphFrames(win.key), { duration: 380, easing: 'ease-in', direction: 'reverse', fill: 'forwards' });
+  setTimeout(() => { if (win.box.open) win.box.close(); tidyFeature(); anim.cancel(); }, 380);
+}
+function tidyFeature() {
+  win.closing = false;
+  win.box.classList.remove('closing-now');
+  win.seen?.disconnect();
+  win.scroll.innerHTML = '';
+}
+// The close event arrives late, so skip it if another card has opened meanwhile.
+win.box.addEventListener('close', () => { if (!win.box.open) tidyFeature(); });
+win.box.addEventListener('cancel', e => { e.preventDefault(); closeFeature(); });
+// Scrolling outside the glass must not move the page behind it.
+win.box.addEventListener('wheel', e => { if (!e.target.closest('#fw-scroll')) e.preventDefault(); }, { passive: false });
+
+$('.bento').addEventListener('click', e => {
+  const hit = e.target.closest('[data-feature]');
+  if (hit) openFeature(hit.dataset.feature);
+});
+win.box.addEventListener('click', e => {
+  if (!e.target.closest('#fw') || e.target.closest('#fw-close, a')) return closeFeature();
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const { spot, care, trend, next, save } = btn.dataset;
+  if (save) return toggleSave(save);
+  if (next) {
+    win.scroll.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: reducedMotion ? 0 : 240, easing: 'ease-in' });
+    return setTimeout(() => { if (win.box.open && !win.closing) fillFeature(next); }, reducedMotion ? 0 : 230);
+  }
+  if (spot ?? care ?? trend) [...btn.parentElement.children].forEach(b => b.matches('button') && b.setAttribute('aria-pressed', b === btn));
+  if (spot) { const s = FEATURES[win.key].spots[spot]; $('#fw-caption').innerHTML = `<span><b>${s.title}</b>${s.text}</span>`; }
+  if (care) $('#fw-plan').innerHTML = carePlan(care);
+  if (trend) showTrend(+trend);
+});
+addEventListener('resize', () => { if (win.box.open && $('#fw-chart svg')) showTrend(win.trend, false); });
+
+/* ==========================================================================
+   Cloud accounts (Supabase)
+   The page always works from its local copy; sync() sends local changes up,
+   then brings down whatever changed on other devices.
+   ========================================================================== */
+const SDK = { src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js', integrity: 'sha256-zWssIBVNVpoGsY8+c0k9sOLVmyrkTdgxegRqhhPKUkY=' };
+const TABLES = ['plants', 'uploads'];
+const cloud = { sb: null, running: null, again: false, timer: 0, state: '', leaving: false, recovering: false };
+const syncedKey = uid => `greenery.synced.v1.${uid}`, pendingKey = uid => `greenery.pending.v1.${uid}`;
+const getSynced = uid => ({ plants: {}, uploads: {}, ...db.get(syncedKey(uid)) });   // id -> { h: content hash, at: server time }
+const getPending = uid => ({ plants: [], uploads: [], profile: false, ...db.get(pendingKey(uid)) }); // deletions, and "profile was edited"
+const PROFILE_FIELDS = ['name', 'location', 'light', 'level', 'bio', 'avatar'];
+
+const textHash = text => { // cyrb53: only used to notice changes
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+};
+const rowHash = row => textHash(JSON.stringify(row));
+const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+const ok = ({ data, error }) => { if (error) throw error; return data; };
+
+/** Only let through rows this page knows how to show. */
+const safePhoto = p => typeof p === 'string' && /^(data:image\/jpeg;base64,[A-Za-z0-9+/=]+|https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+)$/.test(p) ? p : undefined;
+const readRow = {
+  plants: ({ id, data: d }) => Object.hasOwn(PLANTS, d?.key) && { ...d, id, history: (Array.isArray(d.history) ? d.history : []).map(Number).filter(Number.isFinite), photo: safePhoto(d.photo) },
+  uploads: ({ id, data: d }) => safePhoto(d?.photo) && { ...d, id }
+};
+const localRows = table => table === 'plants' ? garden : getUploads();
+
+function markDeleted(table, id) {
+  if (!user?.cloud) return;
+  const pending = getPending(user.id);
+  pending[table].push(id);
+  db.set(pendingKey(user.id), pending);
+}
+function localChanges() {
+  const synced = getSynced(user.id), pending = getPending(user.id);
+  const changed = Object.fromEntries(TABLES.map(t => [t, localRows(t).filter(r => synced[t][r.id]?.h !== rowHash(r))]));
+  return { changed, pending, any: pending.profile || TABLES.some(t => changed[t].length || pending[t].length) };
+}
+
+function setSyncState(state) {
+  cloud.state = state;
+  showGardenFoot();
+}
+function queueSync(wait = 500) {
+  if (!user?.cloud) return;
+  clearTimeout(cloud.timer);
+  cloud.timer = setTimeout(sync, wait);
+}
+/** One sync at a time; a request made meanwhile runs straight after. Resolves to true when everything is saved. */
+function sync() {
+  if (cloud.running) { cloud.again = true; return cloud.running; }
+  if (!cloud.sb || !user?.cloud) return Promise.resolve(false);
+  clearTimeout(cloud.timer);
+  setSyncState('saving');
+  cloud.running = (async () => {
+    try {
+      do { cloud.again = false; await syncOnce(user.id); } while (cloud.again && user?.cloud);
+      setSyncState('saved');
+      return true;
+    } catch (error) {
+      console.warn('GREENERY sync:', error?.message || error);
+      setSyncState('waiting');
+      cloud.timer = setTimeout(sync, 30000);
+      return false;
+    } finally { cloud.running = null; }
+  })();
+  return cloud.running;
+}
+
+async function syncOnce(uid) {
+  const { sb } = cloud, gone = () => user?.id !== uid;
+
+  // 1. Send what changed here.
+  const { changed, pending } = localChanges();
+  for (const t of TABLES) {
+    for (const ids of chunks(pending[t], 50)) ok(await sb.from(t).delete().eq('user_id', uid).in('id', ids));
+    for (const rows of chunks(changed[t], 10)) {
+      const sent = rows.map(r => ({ user_id: uid, id: r.id, data: JSON.parse(JSON.stringify(r)) }));
+      const hashes = Object.fromEntries(rows.map(r => [r.id, rowHash(r)]));
+      const saved = ok(await sb.from(t).upsert(sent, { onConflict: 'user_id,id' }).select('id,updated_at'));
+      const synced = getSynced(uid);
+      saved.forEach(r => { synced[t][r.id] = { h: hashes[r.id], at: r.updated_at }; });
+      db.set(syncedKey(uid), synced);
+    }
+  }
+  if (gone()) return;
+  const profile = () => Object.fromEntries(PROFILE_FIELDS.map(f => [f, user[f] || '']));
+  const sentProfile = JSON.stringify(profile());
+  if (pending.profile) ok(await sb.from('profiles').upsert({ id: uid, data: JSON.parse(sentProfile) }));
+  if (gone()) return;
+  const now = getPending(uid); // keep anything added while we were sending
+  TABLES.forEach(t => { now[t] = now[t].filter(id => !pending[t].includes(id)); });
+  if (JSON.stringify(profile()) === sentProfile) now.profile = false;
+  db.set(pendingKey(uid), now);
+
+  // 2. See what is on the server, and fetch only rows that are new to this device.
+  const synced = getSynced(uid), fresh = {}, index = {};
+  for (const t of TABLES) {
+    index[t] = [];
+    for (let from = 0; ; from += 500) {
+      const page = ok(await sb.from(t).select('id,updated_at').eq('user_id', uid).order('id').range(from, from + 499));
+      index[t].push(...page);
+      if (page.length < 500) break;
+    }
+    const have = new Set(localRows(t).map(r => r.id));
+    const wanted = index[t].filter(r => synced[t][r.id]?.at !== r.updated_at || !have.has(r.id)).map(r => r.id);
+    fresh[t] = {};
+    for (const ids of chunks(wanted, 20)) ok(await sb.from(t).select('id,data').eq('user_id', uid).in('id', ids)).forEach(r => { fresh[t][r.id] = readRow[t](r) || null; });
+  }
+  const remote = ok(await sb.from('profiles').select('data').eq('id', uid).maybeSingle());
+  if (gone()) return;
+  if (localChanges().any) { cloud.again = true; return; } // changed while we were reading: send that first
+
+  // 3. Make this device match.
+  const next = {}, marks = { plants: {}, uploads: {} };
+  let different = false;
+  for (const t of TABLES) {
+    const local = new Map(localRows(t).map(r => [r.id, r]));
+    next[t] = index[t].map(({ id, updated_at }) => {
+      const row = id in fresh[t] ? fresh[t][id] : local.get(id);
+      if (row) marks[t][id] = { h: rowHash(row), at: updated_at };
+      return row;
+    }).filter(Boolean).sort((a, b) => (b.added || b.date || 0) - (a.added || a.date || 0));
+    if (JSON.stringify(next[t]) !== JSON.stringify(localRows(t))) different = true;
+  }
+  if (remote) {
+    const was = JSON.stringify(user);
+    storeUser({ ...user, ...Object.fromEntries(PROFILE_FIELDS.map(f => [f, typeof remote.data?.[f] === 'string' ? remote.data[f] : ''])), name: remote.data?.name || user.name, avatar: safePhoto(remote.data?.avatar) || null });
+    if (JSON.stringify(user) !== was) different = true;
+  } else ok(await sb.from('profiles').upsert({ id: uid, data: profile() }));
+  if (gone()) return;
+  if (different) {
+    garden = next.plants;
+    db.set(gardenKey(), garden);
+    db.set(uploadsKey(), next.uploads);
+    if (!garden.some(g => g.id === selected)) selected = garden[0]?.id;
+  }
+  db.set(syncedKey(uid), marks);
+  if (different) refreshAccount();
+}
+
+function storeUser(next) {
+  const saved = db.set(USERS, [...getUsers().filter(u => u.id !== next.id), next]);
+  if (saved) user = next;
+  return saved;
+}
+
+/** Someone proved who they are: show their account here and bring it up to date. */
+function enterCloud({ user: su }) {
+  if (user?.id !== su.id) {
+    const email = (su.email || '').toLowerCase(), old = getUsers().find(u => !u.cloud && u.email === email);
+    let account = getUsers().find(u => u.id === su.id) || {
+      ...Object.fromEntries(PROFILE_FIELDS.map(f => [f, old?.[f] || ''])),
+      id: su.id, email, name: su.user_metadata?.name || old?.name || email.split('@')[0], joined: old?.joined || Date.parse(su.created_at) || Date.now(), cloud: true
+    };
+    if (old) { // bring along the account that lived only in this browser
+      const move = kind => {
+        const from = `greenery.${kind}.v1.${old.id}`, to = `greenery.${kind}.v1.${su.id}`, rows = db.get(from);
+        if (Array.isArray(rows) && rows.length && !db.set(to, [...rows, ...(db.get(to) || [])])) return false;
+        db.remove(from);
+        return true;
+      };
+      if (move('collection') && move('uploads')) db.set(USERS, getUsers().filter(u => u.id !== old.id));
+    }
+    db.set(USERS, [...getUsers().filter(u => u.id !== account.id), account]);
+    signIn(account);
+  }
+  return sync();
+}
+
+/** Log out here only. Saved data is cleared from this device, unless some of it never reached the server. */
+async function leaveCloud(message) {
+  const uid = user.id;
+  cloud.leaving = true;
+  await Promise.race([sync(), new Promise(r => setTimeout(r, 4000))]);
+  const waiting = user?.id === uid && localChanges().any;
+  try { await cloud.sb?.auth.signOut({ scope: 'local' }); } catch { /* offline: the local session is gone anyway */ }
+  signOut(waiting ? 'Logged out. Unsaved changes wait here until you log in again.' : message);
+  if (!waiting) forgetLocally(uid);
+  cloud.leaving = false;
+}
+function forgetLocally(uid) {
+  [`greenery.collection.v1.${uid}`, `greenery.uploads.v1.${uid}`, syncedKey(uid), pendingKey(uid)].forEach(db.remove);
+  db.set(USERS, getUsers().filter(u => u.id !== uid));
+}
+
+/** Plain words for the errors people can actually run into. */
+function authMessage(error) {
+  return {
+    invalid_credentials: 'That email and password don’t match. Please try again.',
+    email_not_confirmed: 'Please confirm your email first. The link is in your inbox.',
+    user_already_exists: 'That email already has an account. Log in instead.',
+    email_exists: 'That email already has an account. Log in instead.',
+    weak_password: 'Please choose a longer or less common password.',
+    same_password: 'That is already your password. Please choose a new one.',
+    email_address_invalid: 'Please use a different email address.',
+    signup_disabled: 'New accounts are closed at the moment.',
+    over_email_send_rate_limit: 'Too many emails were sent. Please wait a while and try again.',
+    over_request_rate_limit: 'Too many tries. Please wait a minute and try again.'
+  }[error?.code] || 'We couldn’t reach your account. Check your connection and try again.';
+}
+const returnUrl = () => location.protocol.startsWith('http') ? location.origin + location.pathname : undefined;
+
+function loadSdk() {
+  return new Promise((resolve, reject) => {
+    const tag = Object.assign(document.createElement('script'), { src: SDK.src, integrity: SDK.integrity, crossOrigin: 'anonymous', onload: resolve, onerror: () => { tag.remove(); reject(new Error('Could not load the account library')); } });
+    document.head.append(tag);
+  });
+}
+/** Connects once; a failed attempt can be retried, for example when the network returns. */
+let connecting = null;
+function connectCloud() {
+  connecting ||= (async () => {
+    if (!window.supabase) await loadSdk();
+    const sb = window.supabase.createClient(CLOUD.url, CLOUD.key);
+    sb.auth.onAuthStateChange((event, session) => setTimeout(() => { // never call Supabase inside this callback
+      if (event === 'PASSWORD_RECOVERY') { cloud.recovering = true; openAuth('reset', 'profile'); }
+      else if (event === 'SIGNED_IN' && session && !cloud.leaving) enterCloud(session);
+      else if (event === 'SIGNED_OUT' && user?.cloud && !cloud.leaving) signOut('You are logged out');
+    }));
+    cloud.sb = sb;
+    const { data, error } = await sb.auth.getSession();
+    if (data.session) enterCloud(data.session);
+    else if (!error && user?.cloud) signOut('Please log in again');
+    return sb;
+  })().catch(error => { connecting = null; throw error; });
+  return connecting;
+}
+if (CLOUD_ON) {
+  const wake = () => connectCloud().then(() => { if (user?.cloud) queueSync(0); }).catch(error => { console.warn('GREENERY:', error.message); if (user?.cloud) setSyncState('waiting'); });
+  addEventListener('online', wake);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  addEventListener('DOMContentLoaded', wake);
+  $('#auth-note').textContent = 'Your plants and photos are saved to your account, so you can log in on any device.';
+  $('#scan-note').textContent = 'Your photos are measured on this device. If you’re logged in, small copies are saved to your account.';
+}
 
 /* ==========================================================================
    Log in and sign up
@@ -1600,18 +2999,31 @@ function showFormError(el, message, field) {
   el.append(message || '');
   field?.focus();
 }
+const AUTH_TEXT = {
+  login: { title: 'Welcome back', text: 'Log in to see your plants and photos.', submit: 'Log in', ask: 'New to GREENERY?', other: 'Sign up', to: 'signup' },
+  signup: { title: 'Create your account', text: 'A home for your plants and every photo you scan.', submit: 'Sign up', ask: 'Already have an account?', other: 'Log in', to: 'login' },
+  forgot: { title: 'Reset your password', text: 'Enter your email and we’ll send you a link to choose a new one.', submit: 'Send the link', ask: 'Remembered it?', other: 'Log in', to: 'login' },
+  reset: { title: 'Choose a new password', text: 'Then you can use it on all your devices.', submit: 'Save password', ask: '', other: '', to: 'login' }
+};
 function setAuthMode(mode) {
+  const t = AUTH_TEXT[mode], newPass = mode === 'signup' || mode === 'reset';
   auth.mode = mode;
-  const joining = mode === 'signup';
-  $('#auth-title').textContent = joining ? 'Create your account' : 'Welcome back';
-  $('#auth-text').textContent = joining ? 'A home for your plants and every photo you scan.' : 'Log in to see your plants and photos.';
-  $('#auth-name-field').hidden = $('#auth-hint').hidden = !joining;
-  auth.pass.autocomplete = joining ? 'new-password' : 'current-password';
-  auth.submit.textContent = joining ? 'Sign up' : 'Log in';
-  $('#auth-swap-text').textContent = joining ? 'Already have an account?' : 'New to GREENERY?';
-  $('#auth-swap').textContent = joining ? 'Log in' : 'Sign up';
+  $('#auth-title').textContent = t.title;
+  // Someone with an account from before cloud accounts needs to sign up once more.
+  $('#auth-text').textContent = CLOUD_ON && mode === 'signup' && getUsers().some(u => !u.cloud) ? 'Use the same email as before and the plants saved in this browser come with you.' : t.text;
+  $('#auth-name-field').hidden = mode !== 'signup';
+  $('#auth-email-field').hidden = mode === 'reset';
+  $('#auth-pass-field').hidden = mode === 'forgot';
+  $('#auth-hint').hidden = !newPass;
+  $('#auth-forgot-line').hidden = !(CLOUD_ON && mode === 'login');
+  auth.pass.autocomplete = newPass ? 'new-password' : 'current-password';
+  auth.submit.textContent = t.submit;
+  $('#auth-swap-text').textContent = t.ask;
+  $('#auth-swap').textContent = t.other;
+  $('#auth-ok').textContent = '';
   showFormError($('#auth-error'), '');
 }
+const focusAuth = () => ({ signup: auth.name, reset: auth.pass }[auth.mode] || auth.email).focus();
 function showPassword(on) {
   auth.pass.type = on ? 'text' : 'password';
   $('#auth-show').textContent = on ? 'Hide' : 'Show';
@@ -1619,22 +3031,24 @@ function showPassword(on) {
 }
 /** `next` is where to go afterwards: 'profile', or '' to stay put. */
 function openAuth(mode, next = '') {
+  if (cloud.recovering) mode = 'reset';
   setMenu(false);
   auth.form.reset();
   showPassword(false);
   setAuthMode(mode);
   auth.next = next;
   if (!auth.box.open) auth.box.showModal();
-  (mode === 'signup' ? auth.name : auth.email).focus();
+  focusAuth();
 }
 
 async function submitAuth() {
   const joining = auth.mode === 'signup', fail = (msg, field) => showFormError($('#auth-error'), msg, field);
   const name = auth.name.value.trim(), email = auth.email.value.trim().toLowerCase(), password = auth.pass.value;
   if (joining && !name) return fail('Please enter your name.', auth.name);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid email address.', auth.email);
-  if (!password) return fail('Please enter your password.', auth.pass);
-  if (joining && password.length < 8) return fail('Please use at least 8 characters for your password.', auth.pass);
+  if (auth.mode !== 'reset' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid email address.', auth.email);
+  if (auth.mode !== 'forgot' && !password) return fail('Please enter your password.', auth.pass);
+  if ((joining || auth.mode === 'reset') && password.length < 8) return fail('Please use at least 8 characters for your password.', auth.pass);
+  if (CLOUD_ON) return submitCloud({ name, email, password }, fail);
   if (!window.crypto?.subtle) return fail('This browser can’t protect passwords on this address. Open the page over https or from your computer.');
 
   const match = getUsers().find(u => u.email === email);
@@ -1652,9 +3066,42 @@ async function submitAuth() {
     signIn(match);
     toast(`Welcome back, ${firstName(match)}`);
   }
+  finishAuth();
+}
+function finishAuth() {
   auth.box.close();
   auth.form.reset();
   if (auth.next === 'profile') location.hash = '#profile';
+}
+async function submitCloud({ name, email, password }, fail) {
+  const say = text => { $('#auth-ok').textContent = text; };
+  say('');
+  let sb;
+  try { sb = await connectCloud(); } catch (error) { return fail(authMessage(error)); }
+  if (auth.mode === 'forgot') {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: returnUrl() });
+    return error ? fail(authMessage(error)) : say('If that email has an account, a link is on its way.');
+  }
+  if (auth.mode === 'reset') {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return fail(authMessage(error), auth.pass);
+    cloud.recovering = false;
+    toast('Your new password is saved');
+    return finishAuth();
+  }
+  const joining = auth.mode === 'signup';
+  const { data, error } = joining
+    ? await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: returnUrl() } })
+    : await sb.auth.signInWithPassword({ email, password });
+  if (error) return fail(authMessage(error), joining ? auth.email : auth.pass);
+  if (!data.session) { // the project asks people to confirm their email first
+    setAuthMode('login');
+    auth.pass.value = '';
+    return say('Almost there. Open the link we emailed you, then log in. Already had an account? Just log in.');
+  }
+  enterCloud(data.session);
+  toast(`${joining ? 'Welcome' : 'Welcome back'}, ${firstName(user)}`);
+  finishAuth();
 }
 auth.form.addEventListener('submit', async e => {
   e.preventDefault();
@@ -1666,14 +3113,16 @@ auth.form.addEventListener('submit', async e => {
   auth.busy = auth.submit.disabled = false;
 });
 $('#auth-swap').addEventListener('click', () => {
-  setAuthMode(auth.mode === 'signup' ? 'login' : 'signup');
-  (auth.mode === 'signup' ? auth.name : auth.email).focus();
+  setAuthMode(AUTH_TEXT[auth.mode].to);
+  focusAuth();
 });
+$('#auth-forgot').addEventListener('click', () => { setAuthMode('forgot'); focusAuth(); });
 $('#auth-show').addEventListener('click', () => showPassword(auth.pass.type === 'password'));
 document.addEventListener('click', e => {
   const opener = e.target.closest('[data-auth]');
   if (opener) openAuth(opener.dataset.auth, opener.dataset.stay === undefined ? 'profile' : '');
   const close = e.target.closest('#auth [data-close], #edit [data-close]');
+  if (close?.closest('#auth')) cloud.recovering = false;
   if (close) close.closest('dialog').close();
 });
 
@@ -1681,7 +3130,7 @@ const firstName = u => u.name.split(/\s+/)[0];
 
 function signIn(account) {
   // Plants a guest saved before signing in move to their account; samples stay behind.
-  const mine = garden.filter(g => !g.sample);
+  const mine = user ? [] : garden.filter(g => !g.sample);
   user = account;
   db.set(SESSION, user.id);
   garden = [...mine, ...loadGarden()];
@@ -1710,17 +3159,19 @@ const getUploads = () => { const list = user && db.get(uploadsKey()); return Arr
 
 /** Keep the photo that was just analyzed. Sample photos are ours, so they are skipped. */
 function recordUpload() {
-  if (!user || scan.recorded || !scan.url?.startsWith('blob:')) return;
-  const upload = { id: newId(), photo: shrink(scan.img, 480), file: $('#file-name').textContent, date: Date.now(), plant: 'monstera', score: 78 };
-  scan.recorded = db.set(uploadsKey(), [upload, ...getUploads()]);
+  const r = scan.result, own = r ? r.photos.filter(p => p.own) : [];
+  if (!user || scan.recorded || !own.length) return;
+  const date = Date.now(), rows = own.map(p => ({ id: newId(), photo: shrink(p.img, 480), file: p.name, date, plant: r.key, score: r.score, view: p.view }));
+  scan.recorded = db.set(uploadsKey(), [...rows, ...getUploads()]);
+  queueSync();
   if (!scan.recorded) toast('This browser’s storage is full. Remove some uploads to keep new ones.');
 }
 function updateKeepHint() {
-  const el = $('#keep-hint'), own = scan.url?.startsWith('blob:');
+  const el = $('#keep-hint'), own = (scan.result?.photos || []).filter(p => p.own).length, what = own > 1 ? ['these photos', 'These photos are', 'These photos'] : ['this photo', 'This photo is', 'This photo'];
   el.hidden = !own;
   if (!own) return;
-  el.innerHTML = !user ? '<button class="link" type="button" data-auth="signup" data-stay>Sign up</button> to keep this photo in your profile.'
-    : scan.recorded ? 'This photo is in <a class="link" href="#profile">your profile</a>.' : 'This photo could not be kept because storage is full.';
+  el.innerHTML = !user ? '<button class="link" type="button" data-auth="signup" data-stay>Sign up</button> to keep ' + what[0] + ' in your profile.'
+    : scan.recorded ? what[1] + ' in <a class="link" href="#profile">your profile</a>.' : what[2] + ' could not be kept because storage is full.';
 }
 
 /* ==========================================================================
@@ -1729,6 +3180,12 @@ function updateKeepHint() {
 const avatarHtml = u => u?.avatar ? `<img src="${esc(u.avatar)}" alt="">` : esc((u?.name || '?')[0].toUpperCase());
 const shortDate = t => new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
 
+function showGardenFoot() {
+  $('#garden-foot').textContent = !user ? 'Plants marked “Sample” come with made-up history. Your collection is stored only in this browser' + (CLOUD_ON ? ' until you log in.' : '.')
+    : !user.cloud ? `Saved to ${user.name}’s account in this browser.`
+    : cloud.state === 'saved' ? `Saved to ${user.name}’s account. Log in on any device to see it.`
+    : cloud.state === 'waiting' ? 'Saved on this device. It will reach your account when the connection is back.' : 'Saving to your account…';
+}
 /** Update everything outside the profile that depends on who is signed in. */
 function refreshAccount() {
   $$('[data-guest]').forEach(el => { el.hidden = !!user; });
@@ -1738,8 +3195,7 @@ function refreshAccount() {
     $$('[data-avatar]').forEach(el => { el.innerHTML = avatarHtml(user); });
     $$('[data-first-name]').forEach(el => { el.textContent = firstName(user); });
   }
-  $('#garden-foot').textContent = user ? `Saved to ${user.name}’s account in this browser.`
-    : 'Plants marked “Sample” come with made-up history. Your collection is stored only in this browser.';
+  showGardenFoot();
   updateKeepHint();
   renderGarden();
 }
@@ -1775,9 +3231,9 @@ function renderProfile() {
         ${uploads.length ? `<ul class="upload-grid">${uploads.map(u => `
           <li class="upload">
             <div class="upload-pic"><img class="cover" src="${esc(u.photo)}" alt="Your photo ${esc(u.file)}">
-              <span class="tag">Example result</span>
+              <span class="tag">${u.view ? esc(VIEWS[u.view]?.label || 'Photo') : 'Example result'}</span>
               <button class="icon-btn" type="button" data-remove-upload="${esc(u.id)}" aria-label="Remove ${esc(u.file)}">${icon('trash-2')}</button></div>
-            <h3>${PLANTS[u.plant]?.name || 'Plant'}, ${+u.score}/100</h3>
+            <h3>${PLANTS[u.plant]?.name || 'Plant'}${Number.isFinite(u.score) ? `, ${u.score}/100` : ''}</h3>
             <p title="${esc(u.file)}">${esc(u.file)}</p><p>${shortDate(u.date)}</p>
           </li>`).join('')}</ul>`
         : `<div class="pf-empty"><h3>No photos yet</h3><p>Photos you upload and analyze are kept here. Our sample photos aren’t added.</p><a class="btn btn-dark" href="#scanner">${icon('scan-line')}Scan a plant</a></div>`}
@@ -1787,7 +3243,7 @@ function renderProfile() {
         ${garden.length ? `<ul class="pf-plants">${garden.map(g => `
           <li>
             <img src="${esc(plantImg(g, 140, 140))}" alt="">
-            <div><h3><button type="button" data-open-plant="${esc(g.id)}">${PLANTS[g.key].name}</button></h3><small>${g.scan ? 'Example scan' : 'From library'}${g.added ? ', ' + shortDate(g.added) : ''}</small></div>
+            <div><h3><button type="button" data-open-plant="${esc(g.id)}">${PLANTS[g.key].name}</button></h3><small>${originOf(g)}${g.added ? ', ' + shortDate(g.added) : ''}</small></div>
             <div class="health"><small>Health</small><b>${g.history.length ? g.history.at(-1) : 'No scan'}</b></div>
             <div class="water"><small>Next watering</small><b>${nextWater(g)}</b></div>
             <button class="btn btn-quiet" type="button" data-water-plant="${esc(g.id)}" aria-label="Mark ${PLANTS[g.key].name} as watered">${icon('droplet')}<span>Mark watered</span></button>
@@ -1800,10 +3256,12 @@ function renderProfile() {
 $('#profile').addEventListener('click', e => {
   const hit = name => e.target.closest(`[data-${name}]`);
   if (hit('edit')) openEdit();
-  if (hit('logout')) signOut('You are logged out');
+  if (hit('logout')) user.cloud ? leaveCloud('You are logged out') : signOut('You are logged out');
   const upload = hit('remove-upload'), open = hit('open-plant'), water = hit('water-plant');
   if (upload) {
+    markDeleted('uploads', upload.dataset.removeUpload);
     db.set(uploadsKey(), getUploads().filter(u => u.id !== upload.dataset.removeUpload));
+    queueSync();
     renderProfile();
     $('#profile').focus({ preventScroll: true });
     toast('Photo removed from your profile');
@@ -1814,7 +3272,9 @@ $('#profile').addEventListener('click', e => {
     g.watered = Date.now();
     saveGarden();
     renderGarden();
-    $(`[data-water-plant="${g.id}"]`).focus({ preventScroll: true });
+    const btn = $(`[data-water-plant="${g.id}"]`), row = btn.closest('li');
+    btn.focus({ preventScroll: true });
+    playWatering(row, btn, $('.water b', row), true);
     toast(`Watered. Next check ${nextWater(g).toLowerCase()}`);
   }
 });
@@ -1832,8 +3292,8 @@ function openEdit() {
 }
 function updateUser(changes) {
   const next = { ...user, ...changes };
-  if (!db.set(USERS, getUsers().map(u => u.id === user.id ? next : u))) return false;
-  user = next;
+  if (!storeUser(next)) return false;
+  if (user.cloud) { db.set(pendingKey(user.id), { ...getPending(user.id), profile: true }); queueSync(); }
   return true;
 }
 $('#edit-photo').addEventListener('click', () => $('#edit-file').click());
@@ -1868,8 +3328,21 @@ function armDelete(on) {
   btn.dataset.armed = on ? 'yes' : '';
   btn.textContent = on ? 'Delete account and all photos for good?' : 'Delete account';
 }
-$('#delete-account').addEventListener('click', e => {
+$('#delete-account').addEventListener('click', async e => {
   if (!e.currentTarget.dataset.armed) return armDelete(true);
+  if (user.cloud) {
+    const uid = user.id;
+    cloud.leaving = true;
+    try {
+      ok(await (await connectCloud()).rpc('delete_account'));
+      await cloud.sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      edit.box.close();
+      signOut('Your account was deleted');
+      forgetLocally(uid);
+    } catch { showFormError($('#edit-error'), 'Your account could not be deleted. Check your connection and try again.'); }
+    cloud.leaving = false;
+    return;
+  }
   db.remove(gardenKey());
   db.remove(uploadsKey());
   db.set(USERS, getUsers().filter(u => u.id !== user.id));
@@ -1890,6 +3363,10 @@ function route() {
   page.hidden = !open;
   if (open) {
     renderProfile();
+    if (!wasOpen) {
+      page.classList.add('enter');
+      setTimeout(() => page.classList.remove('enter'), 1400);
+    }
     $$('a', navLinks).forEach(a => a.hash === '#profile' ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     scrollTo({ top: 0, behavior: 'instant' });
     page.focus({ preventScroll: true });
@@ -1899,6 +3376,7 @@ function route() {
     if (target) target.scrollIntoView({ behavior: 'instant' });
     else scrollTo({ top: 0, behavior: 'instant' });
   }
+  onScroll();
 }
 addEventListener('hashchange', route);
 $('.skip-link').addEventListener('click', e => {
@@ -1923,14 +3401,116 @@ addEventListener('storage', e => {
 });
 
 /* ==========================================================================
+   Leaves and depth across the site
+   ========================================================================== */
+if (!reducedMotion) {
+  const LEAVES = [[3, 54, 34, -6], [17, 92, 46, -31], [34, 40, 30, -14], [52, 70, 42, -22], [69, 46, 33, -3], [82, 104, 50, -38], [94, 58, 37, -18]];
+  const airWatch = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('run', e.isIntersecting)));
+  ['#welcome', '#how', '#scanner', '#features', '#my-plants', '#library', '.closing', '#profile'].forEach((sel, n) => {
+    const air = document.createElement('div');
+    air.className = 'air';
+    air.setAttribute('aria-hidden', 'true');
+    air.innerHTML = LEAVES.map(([x, s, t, w]) => `<svg viewBox="7 7 18 18" style="--x:${(x + n * 5) % 97}%;--s:${s}px;--t:${t}s;--w:${w - n * 3}s"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg>`).join('');
+    const photo = $('.closing-photo', $(sel));
+    photo ? photo.after(air) : $(sel).prepend(air);
+    airWatch.observe(air);
+  });
+
+  // The hero photo and its glass card shift slightly with the pointer.
+  // On the opening screen the little pot's eyes follow it.
+  if (matchMedia('(hover: hover)').matches) [intro, $('#welcome')].forEach(el => el.addEventListener('pointermove', e => {
+    el.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3));
+    el.style.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3));
+  }));
+}
+
+/* ==========================================================================
+   Opening screen: flowing, grainy light (WebGL, with a CSS gradient behind it)
+   ========================================================================== */
+// Wait briefly for the display font so the letters don't change shape mid-entrance.
+Promise.race([document.fonts?.load('40px Rakkas', 'GREENERY'), new Promise(r => setTimeout(r, 1800))])
+  .catch(() => {}).then(() => intro.classList.add('go'));
+
+(() => {
+  const canvas = $('#intro-light'), gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+  if (!gl) return canvas.remove();
+  const shader = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `
+    precision highp float;
+    uniform vec2 size, mouse; uniform float t;
+    float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+    // A fold of light: crisp on its upper edge, melting away below.
+    float fold(vec2 p, float y, float amp, float freq, float speed, float soft){
+      float c = y + amp*sin(p.x*freq + t*speed) + amp*.45*sin(p.x*freq*2.1 - t*speed*.8 + y*9.);
+      float d = p.y - c;
+      return d > 0. ? exp(-d*26.) : exp(d*soft);
+    }
+    void main(){
+      vec2 uv = gl_FragCoord.xy/size, p = vec2((uv.x-.5)*size.x/size.y, uv.y);
+      float a = fold(p, .70, .10, 2.2, .22, 4.2) * (.45+.55*sin(p.x*1.3 - t*.17 + .6));
+      float b = fold(p, .46, .13, 1.7, -.17, 5.) * (.5+.5*sin(p.x*1.7 + t*.21 + 2.2));
+      float c = fold(p, .20, .08, 2.6, .19, 6.) * (.5+.5*cos(p.x*1.1 - t*.13));
+      vec2 m = vec2((mouse.x-.5)*size.x/size.y, mouse.y);
+      float glow = exp(-dot(p-m,p-m)*7.)*.16;
+      vec3 col = vec3(.035,.115,.082);
+      col += vec3(.17,.39,.20)*max(a,0.);
+      col += vec3(.33,.43,.11)*max(b,0.)*.8;
+      col += vec3(.12,.34,.21)*max(c,0.);
+      col += vec3(.45,.60,.20)*glow;
+      float g = hash(gl_FragCoord.xy + floor(t*14.)*17.);
+      col *= .80 + .40*g;                       // film grain, strongest where it is bright
+      col *= 1. - .35*smoothstep(.4,1.1,length(uv-.5)*1.3);
+      gl_FragColor = vec4(col,1.);
+    }`));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return canvas.remove();
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.bindAttribLocation(prog, 0, 'p');
+  gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
+  const at = name => gl.getUniformLocation(prog, name), uSize = at('size'), uMouse = at('mouse'), uTime = at('t');
+  const aim = { x: .78, y: .6 }, pos = { ...aim };
+  let frame = 0;
+  const draw = now => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    pos.x += (aim.x - pos.x) * .05;
+    pos.y += (aim.y - pos.y) * .05;
+    gl.uniform2f(uSize, canvas.width, canvas.height);
+    gl.uniform2f(uMouse, pos.x, pos.y);
+    gl.uniform1f(uTime, reducedMotion ? 8 : 8 + now / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reducedMotion) frame = requestAnimationFrame(draw);
+  };
+  canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frame); canvas.remove(); });
+  intro.addEventListener('pointermove', e => { aim.x = e.clientX / innerWidth; aim.y = 1 - (e.clientY + scrollY) / intro.offsetHeight; });
+  if (reducedMotion) addEventListener('resize', () => draw(0));
+  // Draw only while the opening screen is visible.
+  new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) frame = requestAnimationFrame(draw); }).observe(intro);
+})();
+
+/* ==========================================================================
    Start
    ========================================================================== */
 refreshAccount();
 route();
 $$('[data-meter]').forEach(el => drawMeter(el, +el.dataset.meter));
-$$('[data-count]').forEach(el => countUp(el, +el.dataset.count, 1600));
+const heroWatch = new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) return;
+  heroWatch.disconnect();
+  e.target.classList.add('seen');
+  $$('[data-count]').forEach(el => countUp(el, +el.dataset.count, 1600));
+}, { threshold: .25 });
+heroWatch.observe($('#welcome'));
 const revealer = new IntersectionObserver(entries => entries.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); }
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  revealer.unobserve(e.target);
+  if (e.target.matches('.garden-app')) enterDetail();
 }), { rootMargin: '0px 0px -8% 0px' });
 $$('.reveal').forEach(el => revealer.observe(el));
 })();
