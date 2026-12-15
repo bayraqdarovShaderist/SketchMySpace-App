@@ -9,6 +9,38 @@ import { itemSize, itemDef, bounds, roomAt, sideLength } from './state.js';
 const M = 0.01;
 const PAPER = 0xf4f4f2; // same off-white as the interface
 const CUT = 80; // height (cm) that front walls are lowered to in cutaway
+const ACCENT = 0xc0673a;
+
+// Frees the graphics memory of a group that is about to be replaced. Materials are shared and stay.
+const freeGeometry = (group) => group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+
+// Red version of a material, for items that do not fit.
+const redMaterials = new WeakMap();
+function redMaterial(m) {
+  if (!m.emissive) return m;
+  if (!redMaterials.has(m)) {
+    const r = m.clone();
+    r.emissive.set(0xff1a1a);
+    r.emissiveIntensity = 0.55;
+    redMaterials.set(m, r);
+  }
+  return redMaterials.get(m);
+}
+
+const blobGeometry = new THREE.PlaneGeometry(1, 1);
+let blobMat = null;
+const blobMaterial = () => (blobMat ||= new THREE.MeshBasicMaterial({ map: contactShadowTexture(), transparent: true, depthWrite: false, opacity: 0.75 }));
+
+// Selection outlines and handles are rebuilt all the time while dragging, so their materials are kept.
+const helperMat = {
+  handle: new THREE.MeshBasicMaterial({ color: ACCENT, depthTest: false, transparent: true, opacity: 0.95 }),
+  white: new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
+  box: new THREE.LineBasicMaterial({ color: ACCENT, depthTest: false, transparent: true, opacity: 0.9 }),
+  boxBad: new THREE.LineBasicMaterial({ color: 0xd92b2b, depthTest: false, transparent: true, opacity: 0.9 }),
+  ring: new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.55 }),
+  line: new THREE.LineBasicMaterial({ color: ACCENT, depthTest: false }),
+  fill: new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.08, depthWrite: false }),
+};
 
 export class Viewer {
   constructor(container, app) {
@@ -20,13 +52,17 @@ export class Viewer {
     this.modelCache = new Map();
     this.fit = new Map();
     this.selection = null;
-    this.dirty = true;
+    this.dirty = true; // the picture must be drawn again
+    this.shadowsDirty = true; // something moved, so its shadow must be drawn again too
+    this.helpersDirty = false;
     this.focusRoomId = null;
 
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false }));
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.autoUpdate = false; // see render()
+    r.domElement.addEventListener('webglcontextrestored', () => { this.dirty = this.shadowsDirty = true; });
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = 1.0;
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,11 +175,26 @@ export class Viewer {
     this.rebuildBuilding();
     this.syncItems();
     if (!keepCamera) this.resetView(true);
+    this.prewarm();
+  }
+
+  // The first use of each kind of surface makes the graphics card prepare a program, which
+  // causes a hitch. Prepare them all at startup instead of when an item is placed.
+  prewarm() {
+    if (this.warmed) return;
+    this.warmed = true;
+    const g = new THREE.Group();
+    for (const id of ['sofa3', 'cafe_counter', 'wall_art']) g.add(buildCatalogItem(byId[id]));
+    g.add(new THREE.Mesh(blobGeometry, blobMaterial()));
+    for (const m of Object.values(helperMat)) {
+      g.add(m.isLineBasicMaterial ? new THREE.LineSegments(blobGeometry, m) : new THREE.Mesh(blobGeometry, m));
+    }
+    this.renderer.compile(g, this.camera, this.scene);
   }
 
   rebuildBuilding() {
     const p = this.project;
-    if (this.building) this.world.remove(this.building.group);
+    if (this.building) { this.world.remove(this.building.group); freeGeometry(this.building.group); }
     this.building = buildBuilding(p, { roof: this.mode === 'exterior' && p.exterior.roof });
     this.world.add(this.building.group);
     for (const run of this.building.runs) run.H = Math.max(0, ...run.pieces.map((pc) => pc.y1));
@@ -153,10 +204,10 @@ export class Viewer {
     capMaterial.color.set(this.mode === 'plan' ? 0x6b6560 : 0xd9d9d6);
     this.updateCutaway(true);
     this.updateLights();
-    this.buildSite();
+    if (this.mode === 'exterior') this.buildSite();
     this.buildLabels();
     this.refreshHelpers();
-    this.dirty = true;
+    this.dirty = this.shadowsDirty = true;
   }
 
   updateLights() {
@@ -173,39 +224,46 @@ export class Viewer {
   }
 
   buildSite() {
-    this.site.clear();
     const b = bounds(this.project);
+    const key = [b.x0, b.x1, b.z0, b.z1].join('|');
+    if (key === this.siteKey) return;
+    this.siteKey = key;
+    freeGeometry(this.site);
+    this.site.clear();
+    const mats = (this.siteMats ||= {
+      grass: new THREE.MeshStandardMaterial({ map: texture('grass').clone(), roughness: 1 }),
+      pave: new THREE.MeshStandardMaterial({ map: texture('paving').clone(), roughness: 0.9 }),
+      road: new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95 }),
+      line: new THREE.MeshStandardMaterial({ color: 0xf2f2ee }),
+      trunk: new THREE.MeshStandardMaterial({ color: 0x6b5040, roughness: 0.9 }),
+      leafA: new THREE.MeshStandardMaterial({ color: 0x6f8f52, roughness: 0.9 }),
+      leafB: new THREE.MeshStandardMaterial({ color: 0x86a463, roughness: 0.9 }),
+    });
     const cx = ((b.x0 + b.x1) / 2) * M, cz = ((b.z0 + b.z1) / 2) * M;
     const W = (b.x1 - b.x0) * M, D = (b.z1 - b.z0) * M;
-    const grassTex = texture('grass').clone();
-    grassTex.needsUpdate = true;
-    grassTex.repeat.set(40, 40);
-    const grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
+    mats.grass.map.repeat.set(40, 40);
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mats.grass);
     grass.rotation.x = -Math.PI / 2;
     grass.position.set(cx, -0.21, cz);
     grass.receiveShadow = true;
     this.site.add(grass);
-    const pave = texture('paving').clone();
-    pave.needsUpdate = true;
-    pave.repeat.set((W + 4) / 1.2, (D + 4) / 1.2);
-    const path = new THREE.Mesh(new THREE.BoxGeometry(W + 4, 0.04, D + 4), new THREE.MeshStandardMaterial({ map: pave, roughness: 0.9 }));
+    mats.pave.map.repeat.set((W + 4) / 1.2, (D + 4) / 1.2);
+    const path = new THREE.Mesh(new THREE.BoxGeometry(W + 4, 0.04, D + 4), mats.pave);
     path.position.set(cx, -0.19, cz);
     path.receiveShadow = true;
     this.site.add(path);
     // street along the south side
-    const road = new THREE.Mesh(new THREE.BoxGeometry(120, 0.02, 6), new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95 }));
+    const road = new THREE.Mesh(new THREE.BoxGeometry(120, 0.02, 6), mats.road);
     road.position.set(cx, -0.2, cz + D / 2 + 7);
     road.receiveShadow = true;
     this.site.add(road);
     for (const x of [-1, 1]) {
-      const line = new THREE.Mesh(new THREE.BoxGeometry(120, 0.025, 0.1), new THREE.MeshStandardMaterial({ color: 0xf2f2ee }));
+      const line = new THREE.Mesh(new THREE.BoxGeometry(120, 0.025, 0.1), mats.line);
       line.position.set(cx, -0.19, cz + D / 2 + 7 + x * 2.6);
       this.site.add(line);
     }
     // trees and shrubs
-    const trunk = new THREE.MeshStandardMaterial({ color: 0x6b5040, roughness: 0.9 });
-    const leafA = new THREE.MeshStandardMaterial({ color: 0x6f8f52, roughness: 0.9 });
-    const leafB = new THREE.MeshStandardMaterial({ color: 0x86a463, roughness: 0.9 });
+    const { trunk, leafA, leafB } = mats;
     const tree = (x, z, s) => {
       const g = new THREE.Group();
       const t = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * s, 0.12 * s, 2 * s, 8), trunk);
@@ -260,7 +318,7 @@ export class Viewer {
     }
     this.applyFit();
     this.refreshHelpers();
-    this.dirty = true;
+    this.dirty = this.shadowsDirty = true;
   }
 
   makeItem(it) {
@@ -275,10 +333,7 @@ export class Viewer {
       if (cached) {
         visual = cached.clone(true);
         visual.traverse((o) => {
-          if (o.isMesh) {
-            o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
-            o.castShadow = true; o.receiveShadow = true;
-          }
+          if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
         });
         const base = def.size;
         const holder = new THREE.Group();
@@ -297,10 +352,7 @@ export class Viewer {
     }
     root.add(visual);
     if (def && def.mount === 'floor' && !def.flat) {
-      const sh = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({ map: contactShadowTexture(), transparent: true, depthWrite: false, opacity: 0.75 }),
-      );
+      const sh = new THREE.Mesh(blobGeometry, blobMaterial());
       sh.rotation.x = -Math.PI / 2;
       sh.scale.set(size.w * M * 1.25 + 0.1, size.d * M * 1.25 + 0.1, 1);
       sh.position.y = 0.003;
@@ -322,7 +374,7 @@ export class Viewer {
     if (entry.key !== this.itemKey(it)) return this.syncItems();
     this.placeItem(it, entry);
     this.refreshHelpers();
-    this.dirty = true;
+    this.dirty = this.shadowsDirty = true;
   }
 
   setFit(fit) {
@@ -333,21 +385,17 @@ export class Viewer {
   applyFit() {
     for (const [id, entry] of this.items) {
       const bad = this.fit.has(id);
+      if (bad === !!entry.bad) continue;
+      entry.bad = bad;
       entry.root.traverse((o) => {
         if (!o.isMesh || o.userData.noPick) return;
-        const mats = Array.isArray(o.material) ? o.material : [o.material];
-        for (const m of mats) {
-          if (!m.emissive) continue;
-          if (!m.userData.origEmissive) {
-            m.userData.origEmissive = m.emissive.clone();
-            m.userData.origEI = m.emissiveIntensity;
-          }
-          if (bad) { m.emissive.set(0xff1a1a); m.emissiveIntensity = 0.55; }
-          else { m.emissive.copy(m.userData.origEmissive); m.emissiveIntensity = m.userData.origEI; }
-        }
+        entry.mats ||= new Map();
+        if (!entry.mats.has(o)) entry.mats.set(o, o.material);
+        const own = entry.mats.get(o);
+        o.material = !bad ? own : Array.isArray(own) ? own.map(redMaterial) : redMaterial(own);
       });
+      this.dirty = true;
     }
-    this.dirty = true;
   }
 
   // ------------------------------------------------------------ views
@@ -493,7 +541,7 @@ export class Viewer {
         }
       }
     }
-    if (changed) this.dirty = true;
+    if (changed) this.dirty = this.shadowsDirty = true;
   }
 
   // ------------------------------------------------------------ labels
@@ -529,14 +577,19 @@ export class Viewer {
     this.refreshHelpers();
   }
 
-  refreshHelpers() {
+  // Several things can ask for this in one go; the work is done once, before the next use.
+  refreshHelpers() { this.helpersDirty = this.dirty = true; }
+
+  buildHelpers() {
+    if (!this.helpersDirty) return;
+    this.helpersDirty = false;
+    freeGeometry(this.helpers);
     this.helpers.clear();
     this.handleMeshes = [];
     const sel = this.selection;
-    if (!sel || !this.project) { this.dirty = true; return; }
-    const accent = 0xc0673a;
-    const handleMat = new THREE.MeshBasicMaterial({ color: accent, depthTest: false, transparent: true, opacity: 0.95 });
-    const handleMat2 = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
+    if (!sel || !this.project) return;
+    const handleMat = helperMat.handle;
+    const handleMat2 = helperMat.white;
     const addHandle = (mesh, kind, data = {}) => {
       mesh.renderOrder = 10;
       mesh.userData.handle = kind;
@@ -555,7 +608,7 @@ export class Viewer {
       const bad = this.fit.has(it.id);
       const box = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(s.w * M + 0.02, s.h * M + 0.02, s.d * M + 0.02)),
-        new THREE.LineBasicMaterial({ color: bad ? 0xd92b2b : accent, depthTest: false, transparent: true, opacity: 0.9 }),
+        bad ? helperMat.boxBad : helperMat.box,
       );
       box.position.y = (s.h * M) / 2;
       box.renderOrder = 9;
@@ -563,7 +616,7 @@ export class Viewer {
       this.helpers.add(g);
       // rotation ring
       const R = Math.max(s.w, s.d) * M * 0.5 + 0.25;
-      const ring = new THREE.Mesh(new THREE.RingGeometry(R, R + 0.07, 64), new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.55 }));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(R, R + 0.07, 64), helperMat.ring);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(it.x * M, (it.y || 0) * M + 0.01, it.z * M);
       addHandle(ring, 'rotate', { itemId: it.id });
@@ -589,10 +642,10 @@ export class Viewer {
       if (!r) return;
       const y = 0.03;
       const pts = [[r.x, r.z], [r.x + r.w, r.z], [r.x + r.w, r.z + r.d], [r.x, r.z + r.d], [r.x, r.z]].map(([x, z]) => new THREE.Vector3(x * M, y, z * M));
-      const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: accent, depthTest: false }));
+      const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), helperMat.line);
       outline.renderOrder = 9;
       this.helpers.add(outline);
-      const fill = new THREE.Mesh(new THREE.PlaneGeometry(r.w * M, r.d * M), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.08, depthWrite: false }));
+      const fill = new THREE.Mesh(new THREE.PlaneGeometry(r.w * M, r.d * M), helperMat.fill);
       fill.rotation.x = -Math.PI / 2;
       fill.position.set((r.x + r.w / 2) * M, 0.012, (r.z + r.d / 2) * M);
       this.helpers.add(fill);
@@ -629,12 +682,11 @@ export class Viewer {
       const h = o.type === 'door' ? o.height : o.height;
       const y0 = o.type === 'door' ? 0 : o.sill;
       const geo = ow.axis === 'h' ? new THREE.BoxGeometry(o.width * M, h * M, T * M) : new THREE.BoxGeometry(T * M, h * M, o.width * M);
-      const box = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: accent, depthTest: false }));
+      const box = new THREE.LineSegments(new THREE.EdgesGeometry(geo), helperMat.line);
       box.renderOrder = 9;
       box.position.set((ow.axis === 'h' ? ow.t : ow.c) * M, (y0 + h / 2) * M, (ow.axis === 'h' ? ow.c : ow.t) * M);
       this.helpers.add(box);
     }
-    this.dirty = true;
   }
 
   // ------------------------------------------------------------ picking
@@ -651,6 +703,8 @@ export class Viewer {
   }
 
   pick() {
+    this.buildHelpers();
+    this.helpers.updateMatrixWorld(true);
     const r = this.raycaster;
     if (this.handleMeshes && this.handleMeshes.length) {
       const h = r.intersectObjects(this.handleMeshes, false)[0];
@@ -952,8 +1006,16 @@ export class Viewer {
     return url;
   }
 
-  screenshot() {
+  // Shadows do not depend on the camera, so they are only redrawn after something moved.
+  render() {
+    this.buildHelpers();
+    if (this.shadowsDirty) this.renderer.shadowMap.needsUpdate = true;
+    this.dirty = this.shadowsDirty = false;
     this.renderer.render(this.scene, this.activeCamera);
+  }
+
+  screenshot() {
+    this.render();
     return this.renderer.domElement.toDataURL('image/png');
   }
 
@@ -973,8 +1035,7 @@ export class Viewer {
     else this.controls.update();
     this.updateCutaway(false);
     if (!this.dirty) return;
-    this.dirty = false;
     this.updateLabels();
-    this.renderer.render(this.scene, this.activeCamera);
+    this.render();
   }
 }

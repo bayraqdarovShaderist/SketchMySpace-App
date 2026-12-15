@@ -249,7 +249,7 @@ export function surfaceMaterial(kind, color) {
   return m;
 }
 
-// Furniture finishes. Each call returns a fresh material so an item can be tinted alone.
+// Furniture finishes. Materials and textures are shared between items: treat them as read-only.
 export const FINISHES = {
   fabric: { label: 'Fabric', tex: 'fabric', roughness: 0.95 },
   velvet: { label: 'Velvet', tex: 'fabric', roughness: 0.75, sheen: true },
@@ -261,7 +261,23 @@ export const FINISHES = {
   plastic: { label: 'Matte', roughness: 0.7 },
 };
 
+const finishCache = new Map();
+const finishTextures = new Map();
+
+function finishTexture(kind) {
+  if (!finishTextures.has(kind)) {
+    const t = texture(kind).clone();
+    t.needsUpdate = true;
+    const rep = kind === 'fabric' ? 3 : 1.5;
+    t.repeat.set(rep, rep);
+    finishTextures.set(kind, t);
+  }
+  return finishTextures.get(kind);
+}
+
 export function finish(kind, color, opts = {}) {
+  const key = [kind, color, JSON.stringify(opts)].join('|');
+  if (finishCache.has(key)) return finishCache.get(key);
   const f = FINISHES[kind] || FINISHES.plastic;
   const m = new THREE.MeshStandardMaterial({
     color: new THREE.Color(color),
@@ -269,18 +285,14 @@ export function finish(kind, color, opts = {}) {
     metalness: f.metalness || 0,
     ...opts,
   });
-  if (f.tex) {
-    const t = texture(f.tex).clone();
-    t.needsUpdate = true;
-    const rep = f.tex === 'fabric' ? 3 : 1.5;
-    t.repeat.set(rep, rep);
-    m.map = t;
-  }
+  if (f.tex) m.map = finishTexture(f.tex);
+  finishCache.set(key, m);
   return m;
 }
 
+let glass = null;
 export function glassMaterial() {
-  return new THREE.MeshPhysicalMaterial({
+  return glass ||= new THREE.MeshStandardMaterial({
     color: 0xdbe9ef, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.28,
     depthWrite: false,
   });

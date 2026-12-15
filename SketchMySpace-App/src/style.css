@@ -267,14 +267,14 @@ button:hover .soon { color: inherit; }
 .dark-head .label { margin: 0 0 22px; }
 .dark-head .display { font-size: clamp(42px, 4.8vw, 80px); }
 .dark-head > p { max-width: 30em; margin: 0; line-height: 1.8; color: #d0d0cd; }
-.show { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--black); }
-.show-img { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.18); will-change: transform; }
-.show::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a0a0a4d, transparent 40%, #0a0a0ad1); }
-.show-n { position: absolute; z-index: 1; left: var(--gutter); top: 96px; font-size: 11.5px; display: flex; align-items: center; gap: 14px; }
-.show-n::after { content: ''; width: 70px; height: 1px; background: #ffffff8c; }
-.show-text { position: absolute; z-index: 1; left: var(--gutter); bottom: clamp(44px, 8vh, 88px); }
-.show-text .display { font-size: clamp(44px, 6vw, 100px); }
-.show-text .label { text-transform: none; letter-spacing: 0; font-size: 13px; margin: 20px 0 22px; }
+.demo-panel { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--black); }
+.demo-panel-img { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.18); will-change: transform; }
+.demo-panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a0a0a4d, transparent 40%, #0a0a0ad1); }
+.demo-panel-n { position: absolute; z-index: 1; left: var(--gutter); top: 96px; font-size: 11.5px; display: flex; align-items: center; gap: 14px; }
+.demo-panel-n::after { content: ''; width: 70px; height: 1px; background: #ffffff8c; }
+.demo-panel-text { position: absolute; z-index: 1; left: var(--gutter); bottom: clamp(44px, 8vh, 88px); }
+.demo-panel-text .display { font-size: clamp(44px, 6vw, 100px); }
+.demo-panel-text .label { text-transform: none; letter-spacing: 0; font-size: 13px; margin: 20px 0 22px; }
 
 .menu-row { display: flex; align-items: flex-end; gap: 22px; margin-bottom: 44px; }
 .menu-row .search { width: 210px; margin: 0; }

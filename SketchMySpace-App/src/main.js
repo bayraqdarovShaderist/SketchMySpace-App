@@ -317,7 +317,7 @@ class App {
     let i = 0;
     const step = () => {
       const t0 = performance.now();
-      while (i < imgs.length && performance.now() - t0 < 30) {
+      while (i < imgs.length && performance.now() - t0 < 8) {
         const img = imgs[i++];
         const id = img.dataset.thumb;
         if (!this.thumbs.has(id)) {
@@ -648,8 +648,9 @@ class App {
       it.x = pos.x; it.z = pos.z;
     }
     this.fixCeiling(it);
+    this.selection = { kind: 'item', id: it.id };
+    this.viewer.setSelection(this.selection);
     this.commit({ building: false });
-    this.select({ kind: 'item', id: it.id });
     this.toast(`${def.name} added${def.price ? ` · ${def.price} ₼ (sample)` : ''}`);
   }
 
@@ -658,8 +659,9 @@ class App {
     if (!it) return;
     const copy = { ...JSON.parse(JSON.stringify(it)), id: uid('i'), x: it.x + 30, z: it.z + 30 };
     this.project.items.push(copy);
+    this.selection = { kind: 'item', id: copy.id };
+    this.viewer.setSelection(this.selection);
     this.commit({ building: false });
-    this.select({ kind: 'item', id: copy.id });
     this.toast('Duplicated');
   }
 

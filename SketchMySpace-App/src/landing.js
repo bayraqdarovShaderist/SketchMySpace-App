@@ -26,10 +26,10 @@ export const demosHTML = () => [
   ['home', 'Two-bedroom flat', '5 rooms, 33 items', model],
   ['billiard', 'Billiard club', '3 tables, bar and lounge', club],
 ].map(([id, name, info, img], i, all) => `
-  <article class="show">
-    <div class="show-img" style="background-image:url(${img})"></div>
-    <span class="show-n">0${i + 1} / 0${all.length}</span>
-    <div class="show-text reveal">
+  <article class="demo-panel">
+    <div class="demo-panel-img" style="background-image:url(${img})"></div>
+    <span class="demo-panel-n">0${i + 1} / 0${all.length}</span>
+    <div class="demo-panel-text reveal">
       <h2 class="display"><span class="mask"><span>${name}</span></span></h2>
       <p class="label">${info}</p>
       <button class="pill light" data-demo="${id}">Open this demo</button>
@@ -85,7 +85,7 @@ export function startLanding(el, { intro = false } = {}) {
 
   const heroSlides = el.querySelector('.hero-slides');
   const words = [...el.querySelectorAll('.w')];
-  const shows = [...el.querySelectorAll('.show')];
+  const shows = [...el.querySelectorAll('.demo-panel')];
   let queued = false;
   const update = () => {
     queued = false;

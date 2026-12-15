@@ -3,6 +3,7 @@
 // footprint centred on the origin, floor at y = 0 and the front facing +z.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { finish, glassMaterial } from './materials.js';
 
 const geoCache = new Map();
@@ -514,22 +515,67 @@ export const GROUPS = [
 
 export const byId = Object.fromEntries(CATALOG.map((c) => [c.id, c]));
 
-// Build the visual group for a catalogue item at its real size (in metres).
-export function buildCatalogItem(def, color, finishKind, accentColor) {
+// The builders make an item from up to a hundred small parts. Drawing each part on its
+// own is slow, so parts are joined into a few meshes, once per catalogue entry:
+// one in the main colour, one in the accent colour, and one per kind of fixed-colour
+// surface (there the colours are stored in the vertices).
+const shapeCache = new Map();
+function itemShape(def, color) {
+  // wall art paints the chosen colour into its picture
+  const key = def.build === 'wallArt' ? def.id + color : def.id;
+  if (shapeCache.has(key)) return shapeCache.get(key);
   const g = new THREE.Group();
+  const main = new THREE.MeshStandardMaterial({ color });
+  const accent = new THREE.MeshStandardMaterial();
+  B[def.build](g, main, accent, def.size);
+  g.scale.setScalar(0.01); // cm to metres
+  g.updateMatrixWorld(true);
+  const buckets = new Map();
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    const role = m === main ? 'main' : m === accent ? 'accent' : 'fixed';
+    const id = role !== 'fixed' ? role
+      : [m.map ? m.map.uuid : '', m.roughness, m.metalness, m.emissive.getHex() && m.color.getHex(), m.transparent].join('|');
+    if (!buckets.has(id)) buckets.set(id, { role, material: m, geos: [] });
+    const src = o.geometry;
+    const geo = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal', 'uv']) geo.setAttribute(name, src.attributes[name].clone());
+    const count = src.attributes.position.count;
+    geo.setIndex(src.index ? src.index.clone() : [...Array(count).keys()]);
+    geo.applyMatrix4(o.matrixWorld);
+    if (role === 'fixed') {
+      const c = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) m.color.toArray(c, i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    }
+    buckets.get(id).geos.push(geo);
+  });
+  const parts = [...buckets.values()].map(({ role, material, geos }) => {
+    if (role === 'fixed') {
+      material = material.clone();
+      material.color.set(0xffffff);
+      material.vertexColors = true;
+    }
+    return { role, material, geometry: mergeGeometries(geos) };
+  });
+  shapeCache.set(key, parts);
+  return parts;
+}
+
+// Build the visual group for a catalogue item at its real size (in metres).
+// Geometry and materials are shared between items: do not change or dispose them.
+export function buildCatalogItem(def, color, finishKind, accentColor) {
   const main = finish(finishKind || def.finishes[0], color || def.color);
   const accentKind = def.finishes.includes('wood') && finishKind !== 'wood' ? 'lacquer' : (finishKind === 'metal' ? 'metal' : 'lacquer');
-  const accent = finish(def.build === 'poolTable' || def.build === 'barCounter' ? 'lacquer' : accentKind, accentColor || def.accent);
-  if (def.build === 'barCounter') accent.roughness = 0.4;
-  B[def.build](g, main, accent, def.size);
-  g.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = !def.flat;
-      o.receiveShadow = true;
-    }
-  });
+  const accent = finish(def.build === 'poolTable' || def.build === 'barCounter' ? 'lacquer' : accentKind, accentColor || def.accent,
+    def.build === 'barCounter' ? { roughness: 0.4 } : {});
   const root = new THREE.Group();
-  g.scale.setScalar(0.01);
-  root.add(g);
+  for (const part of itemShape(def, color || def.color)) {
+    const m = new THREE.Mesh(part.geometry, part.role === 'main' ? main : part.role === 'accent' ? accent : part.material);
+    m.castShadow = !def.flat;
+    m.receiveShadow = true;
+    root.add(m);
+  }
   return root;
 }
