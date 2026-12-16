@@ -1416,6 +1416,43 @@ html[lang="az"] .hero h1 { font-size: clamp(2.3rem, 4.7cqw, 5rem); line-height: 
 }
 @media (prefers-reduced-motion: reduce) { .phone, .scan-frame::after { animation: none; } }
 
+/* ==========================================================================
+   23. Plans in the profile
+   ========================================================================== */
+.plans { scroll-margin-top: calc(var(--nav-h) + 24px); }
+.plans .pf-head { flex-wrap: wrap; }
+.plans .seg { background: rgb(33 75 56 / .09); }
+.plans .seg button { min-height: 44px; padding-inline: 18px; }
+.plans .seg button:hover { background: rgb(33 75 56 / .1); }
+.plans .seg button[aria-pressed="true"] { background: var(--dark-green); color: var(--white); }
+.plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.plan { position: relative; display: flex; flex-direction: column; padding: 26px 22px 22px; border-radius: var(--r-card); background: rgb(255 255 255 / .72); box-shadow: var(--shadow-soft); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.plan:hover { transform: translateY(-5px); box-shadow: var(--shadow-float); }
+.plan-top { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
+.plan h3 { font-size: 1.5rem; letter-spacing: -.035em; }
+.plan-for { margin-top: 4px; font-size: .875rem; color: var(--muted); min-height: 2.9em; }
+.plan-price { display: flex; align-items: baseline; gap: 6px; margin-top: 14px; }
+.plan-price strong { font: 600 2.5rem/1 var(--font-head); letter-spacing: -.05em; }
+.plan-price span { font-size: .875rem; color: var(--muted); }
+.plan ul { display: grid; gap: 10px; margin: 20px 0 26px; padding-top: 20px; border-top: 1px solid var(--line); font-size: .9063rem; line-height: 1.4; }
+.plan li { display: flex; gap: 10px; }
+.plan li .icon { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--dark-green); }
+.plan .btn { width: 100%; margin-top: auto; padding-inline: 12px; }
+.plan .btn[disabled] { opacity: 1; cursor: default; background: rgb(33 75 56 / .1); color: var(--dark-green); box-shadow: none; }
+.plan-pro { background: radial-gradient(90% 60% at 85% 0%, #3E7A5A, rgb(62 122 90 / 0)), var(--deep-forest); color: var(--cream); }
+.plan-pro .plan-for, .plan-pro .plan-price span { color: var(--cream-muted); }
+.plan-pro ul { border-color: var(--line-dark); }
+.plan-pro li .icon { color: var(--lime); }
+.plan-pro .btn[disabled] { background: rgb(247 245 237 / .16); color: var(--cream); }
+.plan-note { margin-top: 16px; font-size: .875rem; color: var(--muted); }
+.me .me-plan { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: 99px; background: rgb(247 245 237 / .12); color: var(--cream); font-size: .875rem; font-weight: 600; }
+.me .me-plan:hover { background: rgb(247 245 237 / .2); }
+.me .me-plan .icon { width: 16px; height: 16px; color: var(--lime); }
+@media (max-width: 1240px) {
+  .plan-grid { grid-template-columns: 1fr; }
+  .plan-for { min-height: 0; }
+}
+
 </style>
 </head>
 
@@ -3296,7 +3333,7 @@ async function leaveCloud(message) {
   cloud.leaving = false;
 }
 function forgetLocally(uid) {
-  [`greenery.collection.v1.${uid}`, `greenery.uploads.v1.${uid}`, syncedKey(uid), pendingKey(uid), ordersKey({ id: uid })].forEach(db.remove);
+  [`greenery.collection.v1.${uid}`, `greenery.uploads.v1.${uid}`, syncedKey(uid), pendingKey(uid), ordersKey({ id: uid }), planKey(uid)].forEach(db.remove);
   db.set(USERS, getUsers().filter(u => u.id !== uid));
 }
 
@@ -3588,6 +3625,7 @@ function renderProfile() {
       <span class="avatar" aria-hidden="true">${avatarHtml(user)}</span>
       <h1 translate="no">${esc(user.name)}</h1>
       ${user.bio ? `<p class="me-bio" translate="no">${esc(user.bio)}</p>` : ''}
+      <button class="me-plan" type="button" data-see-plans>${icon('sprout')}<span>${PLANS[getPlan()].name} plan</span></button>
       <dl>${info.map(([k, v]) => `<div><dt>${k}</dt><dd${v === user.email || v === user.location ? ' translate="no"' : ''}>${esc(v)}</dd></div>`).join('')}</dl>
       <div class="me-actions">
         <button class="btn btn-lime" type="button" data-edit>Edit profile</button>
@@ -3625,6 +3663,7 @@ function renderProfile() {
           </li>`).join('')}</ul>`
         : `<div class="pf-empty"><h3>No plants yet</h3><p>Save a scan result or pick a plant from the library to start your collection.</p><a class="btn btn-dark" href="#library">Browse the library</a></div>`}
       </section>
+      <section class="pf-section plans" id="plans" aria-labelledby="plans-title">${plansHtml()}</section>
     </div>`;
 }
 
@@ -3651,6 +3690,50 @@ $('#profile').addEventListener('click', e => {
     btn.focus({ preventScroll: true });
     playWatering(row, btn, $('.water b', row), true);
     toast(`Watered. Next check ${nextWater(g).toLowerCase()}`);
+  }
+});
+
+/* ---------- Plans ----------
+   A preview: the choice is only remembered in this browser. It unlocks nothing and charges nothing.
+   Prices are in US dollars per month; a year costs ten months. */
+const PLANS = {
+  free: { name: 'Free', who: 'For your first few plants', usd: 0, has: ['Plant scans and care tips', 'Your own plant collection', 'Orders in the Marketplace'] },
+  pro: { name: 'Pro', who: 'For a growing collection', usd: 5, has: ['Everything in Free', 'Watering reminders', 'Monthly health reports', 'Care plans for each season'] },
+  max: { name: 'Max', who: 'For a home full of plants', usd: 12, has: ['Everything in Pro', 'Advice from plant experts', 'Sharing with up to 5 people', 'New features first'] }
+};
+const planKey = (uid = user.id) => `greenery.plan.v1.${uid}`;
+const getPlan = () => { const id = db.get(planKey()); return Object.hasOwn(PLANS, id) ? id : 'free'; };
+let yearly = false;
+function plansHtml() {
+  market.city = findPlace(); // decides between manat and dollars
+  const now = getPlan();
+  return `<div class="pf-head"><h2 id="plans-title" tabindex="-1">Plans</h2>
+      <div class="seg" role="group" aria-label="Billing period"><button type="button" data-billing="month" aria-pressed="${!yearly}">Monthly</button><button type="button" data-billing="year" aria-pressed="${yearly}">Yearly, 2 months free</button></div></div>
+    <div class="plan-grid">${Object.entries(PLANS).map(([id, p]) => `
+      <article class="plan plan-${id}">
+        <div class="plan-top"><h3>${p.name}</h3>${id === now ? '<span class="tag">Current plan</span>' : ''}</div>
+        <p class="plan-for">${p.who}</p>
+        <p class="plan-price"><strong>${money(inCurrency(p.usd) * (yearly ? 10 : 1))}</strong>${p.usd ? `<span>${yearly ? 'per year' : 'per month'}</span>` : ''}</p>
+        <ul>${p.has.map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>
+        <button class="btn ${id === 'pro' ? 'btn-lime' : 'btn-dark'}" type="button" data-plan="${id}" ${id === now ? 'disabled' : ''}>${id === now ? 'Your plan' : `Choose ${p.name}`}</button>
+      </article>`).join('')}</div>
+    <p class="plan-note">Preview: plan prices and features are examples. Choosing a plan does not unlock anything yet, and nothing is charged.</p>`;
+}
+$('#profile').addEventListener('click', e => {
+  const pick = e.target.closest('[data-plan]'), billing = e.target.closest('[data-billing]');
+  if (e.target.closest('[data-see-plans]')) { glide($('#plans')); $('#plans-title').focus({ preventScroll: true }); }
+  if (billing) {
+    yearly = billing.dataset.billing === 'year';
+    $('#plans').innerHTML = plansHtml();
+    $(`[data-billing="${billing.dataset.billing}"]`).focus({ preventScroll: true });
+  }
+  if (pick) {
+    const { name } = PLANS[pick.dataset.plan];
+    if (!db.set(planKey(), pick.dataset.plan)) return toast('Your choice could not be saved in this browser');
+    $('#plans').innerHTML = plansHtml();
+    $('[data-see-plans] span').textContent = `${name} plan`;
+    $('#plans-title').focus({ preventScroll: true });
+    toast(`Plan chosen: ${name}`);
   }
 });
 
@@ -3720,6 +3803,7 @@ $('#delete-account').addEventListener('click', async e => {
   }
   db.remove(gardenKey());
   db.remove(ordersKey());
+  db.remove(planKey());
   db.remove(uploadsKey());
   db.set(USERS, getUsers().filter(u => u.id !== user.id));
   edit.box.close();
@@ -4517,6 +4601,13 @@ const AZ = {
   'Baku': 'Bakı', 'Sumqayit': 'Sumqayıt', 'Ganja': 'Gəncə', 'Mingachevir': 'Mingəçevir', 'Shaki': 'Şəki', 'Quba': 'Quba', 'Lankaran': 'Lənkəran', 'Nakhchivan': 'Naxçıvan', 'Istanbul': 'İstanbul', 'Izmir': 'İzmir', 'Munich': 'Münhen', 'Paris': 'Paris', 'Manchester': 'Mançester', 'New York': 'Nyu-York', 'Los Angeles': 'Los-Anceles', 'Dubai': 'Dubay', 'Another place': 'Başqa yer',
   'Azerbaijan': 'Azərbaycan', 'Georgia': 'Gürcüstan', 'Türkiye': 'Türkiyə', 'Netherlands': 'Niderland', 'Germany': 'Almaniya', 'France': 'Fransa', 'United Kingdom': 'Birləşmiş Krallıq', 'United States': 'ABŞ', 'United Arab Emirates': 'BƏƏ',
   'Where can I order a new plant?': 'Yeni bitkini haradan sifariş edə bilərəm?', 'In the Marketplace. Choose your city to see stores near you and stores that deliver from abroad.': 'Marketpleysdən. Yaxınlıqdakı və xaricdən çatdıran mağazaları görmək üçün şəhərinizi seçin.', 'It is a preview for now: stores and prices are examples and orders are not sent.': 'Hələlik sınaq versiyasıdır: mağazalar və qiymətlər nümunədir, sifarişlər göndərilmir.', 'Open the Marketplace': 'Marketpleysi aç',
+
+  // Plans
+  'Plans': 'Planlar', 'Billing period': 'Ödəniş müddəti', 'Monthly': 'Aylıq', 'Yearly, 2 months free': 'İllik, 2 ay pulsuz', 'Free': 'Pulsuz', 'Pro': 'Pro', 'Max': 'Max', 'Current plan': 'Cari plan', 'Your plan': 'Sizin planınız', 'Choose {t}': 'Seç: $1', 'Free plan': 'Plan: Pulsuz', 'Pro plan': 'Plan: Pro', 'Max plan': 'Plan: Max', 'per month': 'ayda', 'per year': 'ildə',
+  'For your first few plants': 'İlk bitkiləriniz üçün', 'For a growing collection': 'Böyüyən kolleksiya üçün', 'For a home full of plants': 'Bitkilərlə dolu ev üçün',
+  'Plant scans and care tips': 'Bitki skanı və qulluq məsləhətləri', 'Your own plant collection': 'Öz bitki kolleksiyanız', 'Orders in the Marketplace': 'Marketpleysdə sifarişlər', 'Everything in Free': 'Pulsuz plandakı hər şey', 'Watering reminders': 'Suvarma xatırlatmaları', 'Monthly health reports': 'Aylıq sağlamlıq hesabatları', 'Care plans for each season': 'Hər fəsil üçün qulluq planı', 'Everything in Pro': 'Pro planındakı hər şey', 'Advice from plant experts': 'Bitki mütəxəssislərindən məsləhət', 'Sharing with up to 5 people': '5 nəfərə qədər paylaşma', 'New features first': 'Yeni funksiyalar hamıdan əvvəl',
+  'Preview: plan prices and features are examples. Choosing a plan does not unlock anything yet, and nothing is charged.': 'Sınaq versiyası: planların qiymətləri və imkanları nümunədir. Plan seçmək hələ heç nəyi aktivləşdirmir və pul tutulmur.',
+  'Your choice could not be saved in this browser': 'Seçiminiz bu brauzerdə saxlanılmadı', 'Plan chosen: {t}': 'Seçdiyiniz plan: $1',
 
   // App showcase
   'App concept': 'Tətbiq konsepti', 'Your plants, in your pocket.': 'Bitkiləriniz cibinizdə.', 'A first look at GREENERY as a mobile app. Scan a leaf, check on your plants and never miss a watering.': 'GREENERY mobil tətbiqinə ilk baxış. Yarpağı skan edin, bitkilərinizə nəzər salın və suvarmanı heç vaxt unutmayın.', 'Two phones showing the GREENERY app: a plant scan and the My Plants screen': 'GREENERY tətbiqini göstərən iki telefon: bitki skanı və “Bitkilərim” ekranı', '3 plants are growing well': '3 bitki yaxşı böyüyür', 'Looks healthy': 'Sağlam görünür', 'Water today': 'Bu gün sulayın', 'Water in 6 days': '6 gün sonra sulayın', 'Water in 3 days': '3 gün sonra sulayın',
