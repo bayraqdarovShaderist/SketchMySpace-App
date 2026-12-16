@@ -1145,6 +1145,277 @@ dialog::backdrop { animation: veil .4s ease-out; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .js .reveal { opacity: 1; transform: none; filter: none; }
 }
+
+/* ==========================================================================
+   19. Plant assistant: the little pot from the opening screen, bottom left
+   ========================================================================== */
+.helper { position: fixed; left: 24px; bottom: 24px; z-index: 90; }
+.helper-open { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--dark-green); box-shadow: inset 0 0 0 1px rgb(247 245 237 / .18), var(--shadow-float); transition: background-color .3s, transform .5s var(--ease); }
+.helper-open:hover { background: var(--deep-forest); transform: translateY(-3px); }
+.helper-open:active { transform: scale(.96); }
+.helper :focus-visible { outline-color: var(--dark-green); }
+.helper-open:focus-visible { outline: 3px solid var(--lime); box-shadow: 0 0 0 6px var(--deep-forest); }
+.js .helper-open { animation: helperIn .9s 1.4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes helperIn { from { transform: translateY(120px) scale(.6); } }
+.sprig { width: 50px; height: 50px; overflow: visible; }
+.sprig .lf { transform-origin: 32px 37px; transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+.sprig .lf path { transform-origin: 32px 37px; animation: sway 4.5s calc(var(--n) * -1.3s) ease-in-out infinite alternate; }
+.sprig .eyes { transition: transform .3s ease-out; transform: translate(calc(var(--hx, 0) * 1.6px), calc(var(--hy, 0) * 1.2px)); }
+.sprig .eyes circle { transform-box: fill-box; transform-origin: center; animation: blink 5s 2s infinite; }
+.helper-open:hover .lf, .helper.thinking .lf { transform: scale(1.12) rotate(calc((var(--n) - 1) * 7deg)); }
+.helper.thinking .lf path { animation-duration: .7s; }
+.helper-label { position: absolute; left: calc(100% + 12px); top: 50%; width: max-content; padding: 10px 16px; border-radius: 99px; background: rgb(247 245 237 / .9); backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); color: var(--deep-forest); font-size: .9375rem; font-weight: 600; box-shadow: var(--shadow-soft); opacity: 0; transform: translate(-10px, -50%); pointer-events: none; transition: opacity .25s, transform .4s var(--ease); }
+@media (hover: hover) { .helper-open:hover .helper-label { opacity: 1; transform: translate(0, -50%); } }
+.helper-open:focus-visible .helper-label { opacity: 1; transform: translate(0, -50%); }
+.helper.on .helper-label { display: none; }
+
+.helper-panel { position: absolute; left: 0; bottom: 84px; display: flex; flex-direction: column; width: 404px; max-width: calc(100vw - 32px); height: min(640px, 100svh - 84px - 24px - 88px); border-radius: 28px; overflow: hidden; background: rgb(247 245 237 / .94); backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 2px 8px rgb(22 59 44 / .1), 0 48px 90px -24px rgb(11 33 24 / .55); transform-origin: 34px calc(100% + 50px); }
+.helper.on .helper-panel { animation: helperGrow .6s var(--ease); }
+.helper.off .helper-panel { animation: helperGrow .26s ease-in reverse forwards; }
+@keyframes helperGrow { from { opacity: 0; transform: scale(.5) translateY(40px); filter: blur(10px); } }
+.helper-head { display: flex; align-items: center; gap: 12px; padding: 18px 16px 16px 20px; border-bottom: 1px solid var(--line); }
+.helper-head h2 { font-size: 1.1875rem; line-height: 1.2; letter-spacing: -.02em; }
+.helper-head p { margin-top: 3px; font-size: .8125rem; line-height: 1.35; color: var(--muted); }
+.helper-head .icon-btn { margin-left: auto; flex: none; }
+.helper-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 20px; scrollbar-width: thin; scrollbar-color: var(--sage) transparent; }
+.helper-log > :first-child { margin-top: auto; } /* short talks sit next to the question box */
+.hm { max-width: 88%; padding: 13px 16px; border-radius: 20px; font-size: .9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+.hm-you { align-self: flex-end; background: var(--dark-green); color: var(--white); border-bottom-right-radius: 6px; animation: rise .45s var(--ease); }
+.hm-bot { align-self: flex-start; display: grid; gap: 8px; background: rgb(255 255 255 / .82); border-bottom-left-radius: 6px; box-shadow: var(--shadow-soft); }
+.hm-bot > * { animation: blurIn .6s calc(var(--n, 0) * .09s) var(--ease) backwards; }
+.hm-bot h3 { font-size: 1rem; }
+.hm-bot ul { display: grid; gap: 8px; }
+.hm-bot li { padding-left: 20px; position: relative; }
+.hm-bot li::before { content: ""; position: absolute; left: 0; top: .42em; width: 10px; height: 10px; border-radius: 0 100% 0 100%; background: var(--sage); }
+.hm-bot li b { font-weight: 600; }
+.hm-bot li span { display: block; color: var(--muted); }
+.hm-bot .btn { justify-self: start; min-height: 42px; padding: 0 16px; margin-top: 4px; font-size: .875rem; }
+.hm-wait { display: flex; gap: 7px; padding: 17px 18px; }
+.hm-wait i { width: 11px; height: 11px; border-radius: 0 100% 0 100%; background: var(--dark-green); animation: helperLeaf .5s calc(var(--n) * .14s) ease-in-out infinite alternate; }
+@keyframes helperLeaf { from { transform: scale(.45); opacity: .35; } to { transform: scale(1) rotate(16deg); } }
+.helper-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.helper-ideas button { min-height: 38px; padding: 8px 14px; border-radius: 19px; background: var(--sage-mist); color: var(--deep-forest); font-size: .875rem; font-weight: 500; line-height: 1.35; text-align: left; transition: background-color .2s, color .2s; animation: blurIn .5s calc(.25s + var(--n) * .06s) var(--ease) backwards; }
+.helper-ideas button:hover { background: var(--dark-green); color: var(--white); }
+.helper-form { display: flex; align-items: center; gap: 8px; margin: 0 14px; padding: 5px 5px 5px 18px; border-radius: 99px; background: var(--white); box-shadow: 0 0 0 1px #868F87; transition: box-shadow .2s; }
+.helper-form:focus-within { box-shadow: 0 0 0 1px var(--dark-green), 0 0 0 4px var(--sage); }
+.helper-form input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; outline: 0; font-size: 1rem; }
+.helper-form input::placeholder { color: #6A736C; opacity: 1; }
+.helper-form button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--lime); color: var(--deep-forest); transition: background-color .25s, transform .4s var(--ease); }
+.helper-form button:hover { background: var(--dark-green); color: var(--lime); }
+.helper-form button:active { transform: scale(.92); }
+.helper-form .icon { transform: rotate(-90deg); }
+.helper-foot { padding: 10px 20px 14px; font-size: .75rem; line-height: 1.4; text-align: center; color: var(--muted); }
+
+/* Keep the pot clear of text that also sits bottom left */
+.intro-foot { padding-left: max(0px, 108px - var(--gutter)); }
+.footer-end { padding-left: max(0px, 108px - max(var(--gutter), (100vw - 1360px) / 2 + var(--gutter))); }
+
+@media (max-width: 640px) {
+  .helper { left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .helper-open { width: 60px; height: 60px; }
+  .sprig { width: 44px; height: 44px; }
+  .helper-panel { position: fixed; inset: auto 8px calc(8px + env(safe-area-inset-bottom)); width: auto; max-width: none; height: min(600px, 100dvh - 92px); }
+  .helper.on .helper-open { visibility: hidden; }
+  .intro-foot { padding-left: 0; }
+  .intro-foot p { translate: 0 -68px; }
+  .footer-end { padding-left: 0; padding-bottom: 76px; }
+}
+
+/* ==========================================================================
+   20. Language switch
+   ========================================================================== */
+.lang { display: flex; flex: none; gap: 2px; padding: 4px; border-radius: 99px; background: rgb(33 75 56 / .08); }
+.lang button { min-width: 40px; height: 36px; padding: 0 10px; border-radius: 99px; font-size: .8125rem; font-weight: 600; letter-spacing: .02em; transition: background-color .3s, color .3s; }
+.lang button:hover { background: rgb(33 75 56 / .1); }
+.lang button[aria-pressed="true"] { background: var(--white); color: var(--deep-forest); box-shadow: 0 1px 4px rgb(22 59 44 / .18); }
+.nav.on-intro:not(.open) .lang { background: rgb(247 245 237 / .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.nav.on-intro:not(.open) .lang button:hover { background: rgb(247 245 237 / .14); }
+.nav.on-intro:not(.open) .lang button[aria-pressed="true"] { background: var(--cream); }
+.nav-links .lang { display: none; }
+@media (max-width: 640px) {
+  .nav-actions .lang { display: none; }
+  .nav-links .lang { display: flex; align-self: flex-start; margin: 16px 0 0 10px; }
+  .nav-links .lang button { height: 48px; padding: 0 20px; font-size: 1rem; }
+}
+html[lang="az"] .preview.over::after { content: "Fotonu dəyişmək üçün buraxın"; }
+html[lang="az"] .hero h1 { font-size: clamp(2.3rem, 4.7cqw, 5rem); line-height: 1.08; } /* longer words, and room for Ə, Ç, İ */
+@media (max-width: 1020px) { html[lang="az"] .hero h1 { font-size: clamp(1.8rem, 8.8vw, 4.6rem); } }
+@media (min-width: 1021px) and (max-width: 1160px) { .nav-links a { padding-inline: 11px; } }
+
+/* ==========================================================================
+   21. Marketplace
+   ========================================================================== */
+.market { background: var(--sage-mist); }
+.market .section-head { margin-bottom: 32px; }
+.market-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; padding: 20px; border-radius: var(--r-card); background: rgb(255 255 255 / .62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), var(--shadow-soft); }
+.market-bar .field { margin: 0; flex: 1 1 170px; }
+.market-bar .field select { min-height: 48px; }
+.market-place { display: flex; align-items: flex-end; gap: 8px; flex: 2 1 380px; }
+.market .seg { background: rgb(33 75 56 / .09); }
+.market .seg button:hover { background: rgb(33 75 56 / .1); }
+.market .seg button[aria-pressed="true"] { background: var(--dark-green); color: var(--white); }
+.market .seg button { min-height: 40px; padding-inline: 18px; }
+.market-note { display: flex; gap: 10px; margin: 16px 4px 0; font-size: .875rem; line-height: 1.5; color: #4A564D; }
+.market-note .icon { width: 18px; height: 18px; margin-top: 2px; color: var(--dark-green); }
+.market-group { margin-top: 44px; }
+.market-group-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.market-group-head h3 { font-size: 1.75rem; letter-spacing: -.035em; }
+.market-group-head p { margin-top: 4px; color: #4A564D; }
+.offers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.offer { display: flex; flex-direction: column; padding: 10px 10px 18px; border-radius: var(--r-card); background: var(--white); box-shadow: var(--shadow-soft); transition: transform .5s var(--ease), box-shadow .5s var(--ease); animation: blurIn .7s calc(var(--n) * .05s) var(--ease) backwards; }
+.offer:hover { transform: translateY(-6px); box-shadow: var(--shadow-float); }
+.offer-pic { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: var(--r-inner); background: var(--sage-mist); }
+.offer-pic .cover { transition: transform 1.2s var(--ease); }
+.offer:hover .cover { transform: scale(1.055); }
+.offer-pic .tag { position: absolute; left: 10px; top: 10px; }
+.offer-pic .tag .icon { width: 14px; height: 14px; }
+.offer.far .tag { background: rgb(255 255 255 / .94); }
+.offer-body { display: flex; flex-direction: column; flex: 1; padding: 16px 8px 0; }
+.offer h4 { font-size: 1.125rem; line-height: 1.3; letter-spacing: -.02em; }
+.offer-size { font-size: .875rem; color: var(--muted); }
+.offer ul { display: grid; gap: 6px; margin: 12px 0 18px; font-size: .875rem; line-height: 1.4; }
+.offer li { display: flex; gap: 8px; }
+.offer li .icon { width: 16px; height: 16px; margin-top: 2px; color: var(--dark-green); }
+.offer li b { font-weight: 600; }
+.offer-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.offer-buy strong { font: 600 1.375rem/1 var(--font-head); letter-spacing: -.03em; white-space: nowrap; }
+.offer-buy .btn { min-height: 44px; padding-inline: 14px 18px; font-size: .875rem; }
+.market-empty { margin-top: 32px; padding: 40px 24px; border-radius: var(--r-card); background: rgb(255 255 255 / .6); text-align: center; }
+.market-empty p { margin: 8px auto 0; max-width: 48ch; color: #4A564D; }
+
+.orders { display: grid; gap: 10px; }
+.order { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 14px 18px 14px 14px; border-radius: 20px; background: var(--white); box-shadow: var(--shadow-soft); }
+.order-pics { display: flex; }
+.order-pics img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; background: var(--sage-mist); box-shadow: 0 0 0 3px var(--white); }
+.order-pics img + img { margin-left: -18px; }
+.order-what { flex: 1 1 240px; min-width: 0; }
+.order-what b { font-weight: 600; }
+.order-what p { font-size: .875rem; color: var(--muted); }
+.order .btn { min-height: 44px; }
+
+.cart-fab { position: fixed; right: 24px; bottom: 24px; z-index: 88; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px 0 22px; border-radius: 99px; background: var(--dark-green); color: var(--white); font-weight: 600; box-shadow: inset 0 0 0 1px rgb(247 245 237 / .18), var(--shadow-float); transition: background-color .3s, transform .5s var(--ease), opacity .3s, visibility .3s; animation: helperIn .7s cubic-bezier(.3, 1.4, .5, 1); }
+.cart-fab:hover { background: var(--deep-forest); transform: translateY(-3px); }
+.cart-fab b { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 99px; background: var(--lime); color: var(--deep-forest); font-weight: 700; }
+.nav.on-intro ~ .cart-fab { opacity: 0; visibility: hidden; transform: translateY(30px); }
+.fly-leaf { position: fixed; z-index: 140; width: 34px; height: 34px; margin: -17px 0 0 -17px; fill: #5E9A55; pointer-events: none; }
+
+#shop { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#shop h3 { font-size: 1.0625rem; }
+#shop .shop-place { margin: 8px 0 20px; }
+.cart-store { padding: 16px 0; border-top: 1px solid var(--line); }
+.cart-store header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: .875rem; color: var(--muted); }
+.cart-store header h3 { color: var(--charcoal); }
+.cart-line { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; margin-top: 12px; }
+.cart-line img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; background: var(--sage-mist); }
+.cart-line b { display: block; font-weight: 600; line-height: 1.3; }
+.cart-line small { font-size: .8125rem; color: var(--muted); }
+.qty { display: flex; align-items: center; border-radius: 99px; background: rgb(33 75 56 / .08); }
+.qty button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.qty button:hover { background: rgb(33 75 56 / .1); }
+.qty .icon { width: 16px; height: 16px; }
+.qty output { min-width: 18px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cart-line > strong { min-width: 62px; text-align: right; font-weight: 600; white-space: nowrap; }
+.cart-sum { display: grid; gap: 6px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
+.cart-sum div { display: flex; justify-content: space-between; gap: 16px; }
+.cart-sum div:last-child { font: 600 1.375rem/1.4 var(--font-head); letter-spacing: -.03em; }
+#shop .note { margin: 0 0 18px; color: #4C564E; background: var(--cream-deep); }
+.shop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-actions .btn-dark { flex: 1; }
+.shop-done { text-align: center; }
+.shop-done > .icon { width: 64px; height: 64px; padding: 16px; border-radius: 50%; background: var(--lime); color: var(--deep-forest); animation: sprout .8s cubic-bezier(.3, 1.5, .5, 1); }
+#shop .shop-done h2 { padding: 0; margin-top: 18px; }
+.shop-done .shop-actions { justify-content: center; }
+
+/* Five links need more room: the logo already leads home */
+@media (min-width: 1021px) and (max-width: 1240px) { .nav-links a[href="#home"] { display: none; } }
+@media (min-width: 1021px) and (max-width: 1360px) { .nav-links { margin-right: 14px; } }
+@media (max-width: 1100px) { .offers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .market-bar { padding: 16px; }
+  .market-place { flex-direction: column; align-items: stretch; flex-basis: 100%; }
+  .market-bar .field { flex-basis: 100%; }
+  .market-bar .seg button { padding-inline: 6px; }
+  .offers { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .offer { flex-direction: row; gap: 6px; padding: 10px; }
+  .offer-pic { flex: 0 0 34%; aspect-ratio: auto; min-height: 190px; }
+  .offer-pic .tag { left: 6px; top: 6px; }
+  .offer-body { min-width: 0; padding: 4px 4px 2px 8px; }
+  .order .btn { flex: 1 1 100%; }
+  .cart-fab { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .cart-line { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .cart-line img { width: 48px; height: 48px; }
+  .cart-line .qty { grid-column: 2; justify-self: start; grid-row: 2; }
+  .cart-line > strong { grid-column: 3; grid-row: 1; }
+}
+
+/* ==========================================================================
+   22. App showcase: a picture of the app, drawn in HTML. Nothing in it is interactive.
+   Everything inside a .phone is sized in em, so its font-size scales the whole device.
+   ========================================================================== */
+.app-show { overflow: hidden; }
+.app-stage { position: relative; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 32px; min-height: 620px; padding: 0 clamp(28px, 5vw, 80px); border-radius: 40px; background: radial-gradient(circle at 72% 50%, transparent 229px, rgb(213 243 106 / .3) 230px 231px, rgb(213 243 106 / .05) 232px 300px, rgb(213 243 106 / .025) 301px 370px, transparent 371px), radial-gradient(60% 90% at 76% 45%, #3E7A5A 0%, rgb(62 122 90 / 0) 70%), var(--deep-forest); color: var(--cream); }
+.app-copy h2 { font-size: clamp(2.4rem, 4.8vw, 4.25rem); line-height: 1.03; }
+.app-copy .tag { margin-bottom: 24px; }
+.app-copy .lead { margin-top: 24px; max-width: 36ch; }
+.phones { position: relative; align-self: stretch; perspective: 1600px; pointer-events: none; user-select: none; }
+.phone { position: absolute; top: 50%; left: 50%; width: 18.4em; height: 38.4em; margin: -19.2em 0 0 -9.2em; padding: .6em; border-radius: 3.2em; background: linear-gradient(135deg, #59635D, #141A16 22%, #0C100E 75%, #4A544E); box-shadow: inset 0 0 0 .1em rgb(255 255 255 / .22), inset 0 0 0 .3em #0C100E, 0 3em 5em -1.2em rgb(4 16 10 / .75); font-size: 16px; line-height: 1.3; }
+.phone::before { content: ""; position: absolute; right: -.17em; top: 10em; width: .2em; height: 4.4em; border-radius: 0 .2em .2em 0; background: #2C352F; }
+.phone-front { transform: translateX(3.6em) rotateY(-13deg) rotateX(5deg) rotate(3deg); animation: phoneFloat 8s ease-in-out infinite alternate; }
+.phone-back { font-size: 13.6px; transform: translate(-10.6em, 1.6em) rotateY(16deg) rotateX(4deg) rotate(-8deg); animation: phoneFloat 9s -4s ease-in-out infinite alternate; }
+@keyframes phoneFloat { from { translate: 0 -8px; } to { translate: 0 10px; } }
+.screen { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 2.65em; background: var(--cream); color: var(--charcoal); }
+.screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgb(255 255 255 / .2), transparent 32%); }
+.island { position: absolute; z-index: 2; top: .65em; left: 50%; width: 5em; height: 1.4em; margin-left: -2.5em; border-radius: 1em; background: #0C100E; }
+.status { display: flex; justify-content: space-between; align-items: center; padding: .85em 1.6em 0; font-weight: 600; }
+.status span { font-size: .8em; }
+.status i { width: 1.4em; height: .7em; border-radius: .2em; border: .09em solid; background: linear-gradient(currentColor, currentColor) .1em 50% / 65% 60% no-repeat; }
+.app-body { display: flex; flex-direction: column; gap: .8em; flex: 1; padding: 1.3em 1em 0; }
+.app-top { display: flex; align-items: center; justify-content: space-between; }
+.app-top b { display: block; font: 700 1.35em/1.2 var(--font-head); letter-spacing: -.03em; }
+.app-top span { font-size: .75em; color: var(--muted); }
+.app-top > .icon { width: 2.3em; height: 2.3em; padding: .55em; border-radius: .8em; background: var(--dark-green); color: var(--lime); }
+.app-hero { position: relative; flex: none; height: 10.6em; overflow: hidden; border-radius: 1.5em; background: var(--sage-mist); }
+.app-hero div { position: absolute; left: .5em; right: .5em; bottom: .5em; display: flex; align-items: center; justify-content: space-between; padding: .6em .6em .6em .8em; border-radius: 1.1em; background: rgb(255 255 255 / .92); }
+.app-hero b { display: block; font-size: .9em; }
+.app-hero span { font-size: .72em; color: var(--muted); }
+.app-hero strong { display: grid; place-items: center; width: 2.7em; height: 2.7em; border-radius: 50%; background: radial-gradient(closest-side, var(--white) 76%, transparent 78%), conic-gradient(#5E9A55 92%, var(--sage-mist) 0); font: 700 .95em/1 var(--font-head); }
+.app-row { display: flex; align-items: center; gap: .7em; padding: .5em; border-radius: 1.1em; background: var(--white); }
+.app-row img { width: 2.9em; height: 2.9em; border-radius: .8em; object-fit: cover; }
+.app-row div { flex: 1; min-width: 0; }
+.app-row b { display: block; font-size: .82em; }
+.app-row span { font-size: .7em; color: var(--muted); }
+.app-row > .icon { width: 2em; height: 2em; padding: .5em; border-radius: 50%; background: var(--sage-mist); color: var(--dark-green); }
+.app-row.due > .icon { background: var(--lime); }
+.app-tabs { display: flex; align-items: center; justify-content: space-around; margin: auto -1em 0; padding: .6em 1em 1.3em; background: var(--white); color: #8A948C; }
+.app-tabs .icon { width: 1.35em; height: 1.35em; }
+.app-tabs .icon:first-child { color: var(--dark-green); }
+.app-tabs .icon.main { width: 3em; height: 3em; padding: .8em; border-radius: 50%; background: var(--dark-green); color: var(--lime); }
+.phone-back .screen { color: var(--white); background: #10261C; }
+.phone-back .screen > .cover { position: absolute; inset: 0; opacity: .86; }
+.phone-back .status { position: relative; }
+.scan-frame { position: absolute; inset: 7em 2.2em 12em; border-radius: 1.8em; box-shadow: inset 0 0 0 .14em rgb(255 255 255 / .85), 0 0 0 40em rgb(10 34 22 / .58); overflow: hidden; }
+.scan-frame::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4em; border-bottom: .15em solid var(--lime); background: linear-gradient(transparent, rgb(213 243 106 / .3)); animation: appScan 3.4s ease-in-out infinite alternate; }
+@keyframes appScan { from { transform: translateY(-2em); } to { transform: translateY(14em); } }
+.scan-card { position: absolute; left: 1em; right: 1em; bottom: 1.5em; padding: 1em; border-radius: 1.5em; background: rgb(255 255 255 / .95); color: var(--charcoal); }
+.scan-card b { display: block; font: 700 1.1em/1.3 var(--font-head); }
+.scan-card span { font-size: .8em; color: var(--muted); }
+@media (min-width: 1021px) and (max-width: 1280px) {
+  .app-stage { min-height: 540px; }
+  .phone-front { font-size: 13.5px; }
+  .phone-back { font-size: 11.4px; }
+}
+@media (max-width: 1020px) {
+  .app-stage { grid-template-columns: 1fr; gap: 0; padding-top: 56px; }
+  .phones { height: 660px; }
+}
+@media (max-width: 640px) {
+  .app-stage { border-radius: 28px; }
+  .phones { height: 520px; }
+  .phone-front { font-size: 12px; }
+  .phone-back { font-size: 10px; transform: translate(-8.6em, 1.6em) rotateY(16deg) rotateX(4deg) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) { .phone, .scan-frame::after { animation: none; } }
+
 </style>
 </head>
 
@@ -1178,6 +1449,10 @@ dialog::backdrop { animation: veil .4s ease-out; }
 <symbol id="i-bookmark-check" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/><path d="m9 10 2 2 4-4"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
 <symbol id="i-hand-heart" viewBox="0 0 24 24"><path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.650a1 1 0 0 0-.22-.624l-3.480-4.350A1 1 0 0 0 17.520 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></symbol>
 </svg>
 
@@ -1192,12 +1467,15 @@ dialog::backdrop { animation: veil .4s ease-out; }
       <a href="#scanner">Plant Scanner</a>
       <a href="#my-plants">My Plants</a>
       <a href="#library">Plant Library</a>
+      <a href="#marketplace">Marketplace</a>
       <a class="nav-account" id="nav-account" href="#profile">Log In</a>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-lang="az" lang="az" aria-label="Azərbaycanca" aria-pressed="false">AZ</button></div>
     </nav>
     <div class="nav-actions">
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-lang="az" lang="az" aria-label="Azərbaycanca" aria-pressed="false">AZ</button></div>
       <button class="btn btn-text guest-login" type="button" data-auth="login" data-guest>Log In</button>
       <button class="btn btn-dark" type="button" data-auth="signup" data-guest>Get Started</button>
-      <a class="nav-user" href="#profile" data-member hidden><span class="avatar" data-avatar aria-hidden="true"></span><span class="visually-hidden">Your profile,</span><span data-first-name></span></a>
+      <a class="nav-user" href="#profile" data-member hidden><span class="avatar" data-avatar aria-hidden="true"></span><span class="visually-hidden">Your profile,</span><span data-first-name translate="no"></span></a>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -1534,6 +1812,65 @@ dialog::backdrop { animation: veil .4s ease-out; }
   </div>
 </section>
 
+<!-- =========================== Marketplace =========================== -->
+<section class="section market" id="marketplace" data-nav>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Find your next plant.</h2>
+      <p class="lead">Order from shops near you or from growers around the world. Choose where you live to see who delivers.</p>
+    </div>
+    <div class="market-bar reveal">
+      <div class="market-place">
+        <div class="field"><label for="market-city">Deliver to</label><select id="market-city"></select></div>
+        <button class="btn btn-quiet" type="button" id="market-locate"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Use my location</button>
+      </div>
+      <div class="field"><label for="market-plant">Plant</label><select id="market-plant"></select></div>
+      <div class="field"><label for="market-sort">Sort by</label><select id="market-sort"><option value="near">Nearest first</option><option value="price">Lowest price</option><option value="fast">Fastest delivery</option></select></div>
+      <div class="seg" role="group" aria-label="Which stores">
+        <button type="button" data-stores="all" aria-pressed="true">All stores</button>
+        <button type="button" data-stores="local" aria-pressed="false">Local</button>
+        <button type="button" data-stores="global" aria-pressed="false">Global</button>
+      </div>
+    </div>
+    <p class="market-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Preview: the stores, prices and delivery times are examples. Orders are not sent to anyone and nothing is charged.</span></p>
+    <p class="visually-hidden" id="market-status" role="status"></p>
+    <div id="market-offers"></div>
+    <div class="market-group" id="market-orders" hidden></div>
+  </div>
+</section>
+
+<!-- =========================== App showcase (picture only) =========================== -->
+<section class="section app-show">
+  <div class="wrap">
+    <div class="app-stage on-dark">
+      <div class="app-copy reveal">
+        <span class="tag">App concept</span>
+        <h2>Your plants, in your pocket.</h2>
+        <p class="lead">A first look at GREENERY as a mobile app. Scan a leaf, check on your plants and never miss a watering.</p>
+      </div>
+      <div class="phones reveal" role="img" aria-label="Two phones showing the GREENERY app: a plant scan and the My Plants screen">
+        <div class="phone phone-back" aria-hidden="true"><div class="screen">
+          <img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=520&h=1080&fit=crop&q=80&auto=format">
+          <div class="island"></div><div class="status"><span>9:41</span><i></i></div>
+          <div class="scan-frame"></div>
+          <div class="scan-card"><b>Monstera Deliciosa</b><span>Looks healthy</span></div>
+        </div></div>
+        <div class="phone phone-front" aria-hidden="true"><div class="screen">
+          <div class="island"></div><div class="status"><span>9:41</span><i></i></div>
+          <div class="app-body">
+            <div class="app-top"><div><b>My Plants</b><span>3 plants are growing well</span></div><svg class="icon"><use href="#i-leaf"/></svg></div>
+            <div class="app-hero"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=560&h=460&fit=crop&q=80&auto=format"><div><p><b>Monstera Deliciosa</b><span>Health score</span></p><strong>92</strong></div></div>
+            <div class="app-row due"><img loading="lazy" alt="" src="https://images.unsplash.com/photo-1598880940080-ff9a29891b85?w=140&h=140&fit=crop&q=80&auto=format"><div><b>Pothos</b><span>Water today</span></div><svg class="icon"><use href="#i-droplets"/></svg></div>
+            <div class="app-row"><img loading="lazy" alt="" src="https://images.unsplash.com/photo-1599009944997-3544a939813c?w=140&h=140&fit=crop&q=80&auto=format"><div><b>Snake Plant</b><span>Water in 6 days</span></div><svg class="icon"><use href="#i-check"/></svg></div>
+            <div class="app-row"><img loading="lazy" alt="" src="https://images.unsplash.com/photo-1646297670075-f2097a5281e7?w=140&h=140&fit=crop&q=80&auto=format"><div><b>Peace Lily</b><span>Water in 3 days</span></div><svg class="icon"><use href="#i-check"/></svg></div>
+            <div class="app-tabs"><svg class="icon"><use href="#i-sprout"/></svg><svg class="icon"><use href="#i-sun"/></svg><svg class="icon main"><use href="#i-scan-line"/></svg><svg class="icon"><use href="#i-bookmark"/></svg><svg class="icon"><use href="#i-globe"/></svg></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============================ Closing CTA ============================ -->
 <section class="closing on-dark">
   <div class="closing-photo" aria-hidden="true"><img class="cover" loading="lazy" alt="" src="https://images.unsplash.com/photo-1493673272479-a20888bcee10?w=1800&q=75&auto=format"></div>
@@ -1566,6 +1903,7 @@ dialog::backdrop { animation: veil .4s ease-out; }
           <li><a href="#scanner">Plant Scanner</a></li>
           <li><a href="#my-plants">My Plants</a></li>
           <li><a href="#library">Plant Library</a></li>
+          <li><a href="#marketplace">Marketplace</a></li>
           <li><a href="#features">Features</a></li>
         </ul>
       </nav>
@@ -1634,9 +1972,9 @@ dialog::backdrop { animation: veil .4s ease-out; }
     <div class="field"><label for="edit-name">Name</label><input id="edit-name" autocomplete="name" maxlength="60"></div>
     <div class="field-row">
       <div class="field"><label for="edit-location">Location</label><input id="edit-location" autocomplete="address-level2" maxlength="60"></div>
-      <div class="field"><label for="edit-light">Light at home</label><select id="edit-light"><option value="">Not set</option><option>Mostly bright</option><option>Medium</option><option>Mostly shady</option></select></div>
+      <div class="field"><label for="edit-light">Light at home</label><select id="edit-light"><option value="">Not set</option><option value="Mostly bright">Mostly bright</option><option value="Medium">Medium</option><option value="Mostly shady">Mostly shady</option></select></div>
     </div>
-    <div class="field"><label for="edit-level">Plant experience</label><select id="edit-level"><option value="">Not set</option><option>Just starting out</option><option>Getting confident</option><option>Seasoned plant parent</option></select></div>
+    <div class="field"><label for="edit-level">Plant experience</label><select id="edit-level"><option value="">Not set</option><option value="Just starting out">Just starting out</option><option value="Getting confident">Getting confident</option><option value="Seasoned plant parent">Seasoned plant parent</option></select></div>
     <div class="field"><label for="edit-bio">About you</label><textarea id="edit-bio" maxlength="200"></textarea></div>
     <div class="edit-actions">
       <button class="danger" type="button" id="delete-account">Delete account</button>
@@ -1644,6 +1982,41 @@ dialog::backdrop { animation: veil .4s ease-out; }
     </div>
   </form>
 </dialog>
+
+<!-- Marketplace cart -->
+<button class="cart-fab" type="button" id="cart-fab" aria-haspopup="dialog" hidden><span>Cart</span><b>0</b></button>
+<dialog id="shop" aria-labelledby="shop-title">
+  <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div id="shop-body"></div>
+</dialog>
+
+<!-- Plant assistant -->
+<aside class="helper" id="helper" aria-label="Plant assistant">
+  <section class="helper-panel" id="helper-panel" aria-labelledby="helper-title" hidden>
+    <header class="helper-head">
+      <div><h2 id="helper-title" tabindex="-1">Plant assistant</h2><p>Quick answers about your plants and this site</p></div>
+      <button class="icon-btn" type="button" id="helper-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="helper-log" id="helper-log" role="log" aria-label="Questions and answers" tabindex="0"></div>
+    <form class="helper-form" id="helper-form">
+      <input id="helper-input" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your question" placeholder="Ask about your plant">
+      <button type="submit" aria-label="Ask"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </form>
+    <p class="helper-foot">Ready-made answers from our plant guide, not a live AI model.</p>
+  </section>
+  <button class="helper-open" type="button" id="helper-open" aria-expanded="false" aria-controls="helper-panel" aria-labelledby="helper-label">
+    <svg class="sprig" viewBox="0 0 64 64" aria-hidden="true">
+      <g class="lf" style="--n:0"><path fill="#7FA877" d="M32 37C19 37 11 30 9 18c12 0 21 6 23 19Z"/></g>
+      <g class="lf" style="--n:2"><path fill="#A8C5A0" d="M32 37c13 0 21-7 23-19-12 0-21 6-23 19Z"/></g>
+      <g class="lf" style="--n:1"><path fill="#D5F36A" d="M32 37C23 28 23 13 32 3c9 10 9 25 0 34Z"/></g>
+      <path fill="#EADFC8" d="M18 40h28l-2.600 17.400A4 4 0 0 1 39.400 61H24.600a4 4 0 0 1-4-3.600Z"/>
+      <rect x="15" y="35" width="34" height="8" rx="3.500" fill="#F7F5ED"/>
+      <g class="eyes" fill="#163B2C"><circle cx="27" cy="50" r="1.900"/><circle cx="37" cy="50" r="1.900"/></g>
+      <path d="M29.500 54q2.500 2.400 5 0" fill="none" stroke="#163B2C" stroke-width="1.500" stroke-linecap="round"/>
+    </svg>
+    <span class="helper-label" id="helper-label">Ask about your plant</span>
+  </button>
+</aside>
 
 <div class="toast" id="toast" role="status"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span></span></div>
 
@@ -1875,7 +2248,7 @@ function nextWater(g) {
   return days <= 0 ? 'Check soil today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
 }
 
-const originOf = g => g.sample ? 'Sample' : g.check ? 'Scanned' : g.scan ? 'Example scan' : 'From library';
+const originOf = g => g.sample ? 'Sample' : g.check ? 'Scanned' : g.scan ? 'Example scan' : g.bought ? 'Marketplace' : 'From library';
 
 function renderGarden() {
   $('#shelf-count').textContent = garden.length === 1 ? '1 plant' : `${garden.length} plants`;
@@ -2386,17 +2759,17 @@ function renderReport(r) {
     }).join('')}</ul></div>
     <div class="r-cols">
       <div><h4>${r.causes.length ? 'What it could be' : 'No clear problem'}</h4>${r.causes.length ? `<ul class="causes">${r.causes.map(c => `
-        <li><div class="row"><b>${c.name}</b><span class="power"><i class="on"></i><i class="${c.power > 1 ? 'on' : ''}"></i><i class="${c.power > 2 ? 'on' : ''}"></i><span>${['Slight', 'Some', 'Strong'][c.power - 1]} signs</span></span></div><p>Because ${c.why.length > 1 ? c.why.slice(0, -1).join(', ') + ' and ' + c.why.at(-1) : c.why[0]}.</p></li>`).join('')}</ul>` : '<p class="fw-soft">If something still looks off to you, go back and tell us what you noticed. Your eye catches things a photo can’t.</p>'}</div>
+        <li><div class="row"><b>${c.name}</b><span class="power"><i class="on"></i><i class="${c.power > 1 ? 'on' : ''}"></i><i class="${c.power > 2 ? 'on' : ''}"></i><span>${['Slight', 'Some', 'Strong'][c.power - 1]} signs</span></span></div><p>Because ${c.why.map((w, i, all) => `<span>${w}</span>${i === all.length - 1 ? '.' : i === all.length - 2 ? ' and ' : ', '}`).join('')}</p></li>`).join('')}</ul>` : '<p class="fw-soft">If something still looks off to you, go back and tell us what you noticed. Your eye catches things a photo can’t.</p>'}</div>
       <div><h4>Your care plan</h4><div class="plan recs" style="margin:0">${Object.entries(r.plan).filter(([, l]) => l.length).map(([when, l]) => `<div><h5>${when}</h5><ul>${l.map(x => `<li><label><input type="checkbox"><span>${x}</span></label></li>`).join('')}</ul></div>`).join('')}</div></div>
     </div>
     ${missing.length ? `<div><h4>Go deeper with another view</h4><div class="more-views">${missing.slice(0, 3).map(k => `<button type="button" data-add-view="${k}">${icon(VIEWS[k].icon)}<div><b>${VIEWS[k].title}</b><span>${VIEWS[k].why}</span></div>${icon('plus')}</button>`).join('')}</div></div>` : ''}`;
 }
 function reportText(r) {
-  return [`GREENERY report, ${shortDate(r.at)}`, `${r.plant.name}: ${r.score === null ? 'not scored' : r.score + '/100'} (${r.state})`, '',
-    ...r.photos.map(p => `${VIEWS[p.view].label}: ${readPhoto(p).notes.join(' ')}`), '',
-    ...(r.causes.length ? ['What it could be:', ...r.causes.map(c => `- ${c.name}: ${c.why.join('; ')}`)] : ['No clear problem found.']), '',
-    ...Object.entries(r.plan).flatMap(([when, l]) => l.length ? [when + ':', ...l.map(x => `- ${x}`), ''] : []),
-    'A guide based on color measurements and answers, not an expert diagnosis.'].join('\n');
+  return [say(`GREENERY report, ${shortDate(r.at)}`), `${say(r.plant.name)}: ${r.score === null ? say('not scored') : r.score + '/100'} (${say(r.state)})`, '',
+    ...r.photos.map(p => `${say(VIEWS[p.view].label)}: ${readPhoto(p).notes.map(say).join(' ')}`), '',
+    ...(r.causes.length ? [say('What it could be:'), ...r.causes.map(c => `- ${say(c.name)}: ${c.why.map(say).join('; ')}`)] : [say('No clear problem found.')]), '',
+    ...Object.entries(r.plan).flatMap(([when, l]) => l.length ? [say(when) + ':', ...l.map(x => `- ${say(x)}`), ''] : []),
+    say('A guide based on color measurements and answers, not an expert diagnosis.')].join('\n');
 }
 $('#report').addEventListener('click', async e => {
   const more = e.target.closest('[data-add-view]');
@@ -2923,7 +3296,7 @@ async function leaveCloud(message) {
   cloud.leaving = false;
 }
 function forgetLocally(uid) {
-  [`greenery.collection.v1.${uid}`, `greenery.uploads.v1.${uid}`, syncedKey(uid), pendingKey(uid)].forEach(db.remove);
+  [`greenery.collection.v1.${uid}`, `greenery.uploads.v1.${uid}`, syncedKey(uid), pendingKey(uid), ordersKey({ id: uid })].forEach(db.remove);
   db.set(USERS, getUsers().filter(u => u.id !== uid));
 }
 
@@ -3130,8 +3503,9 @@ const firstName = u => u.name.split(/\s+/)[0];
 
 function signIn(account) {
   // Plants a guest saved before signing in move to their account; samples stay behind.
-  const mine = user ? [] : garden.filter(g => !g.sample);
+  const mine = user ? [] : garden.filter(g => !g.sample), ordered = user ? [] : getOrders();
   user = account;
+  if (ordered.length && db.set(ordersKey(), [...ordered, ...getOrders()])) db.remove(ordersKey(null));
   db.set(SESSION, user.id);
   garden = [...mine, ...loadGarden()];
   if (mine.length && saveGarden()) db.remove(STORE);
@@ -3198,6 +3572,7 @@ function refreshAccount() {
   showGardenFoot();
   updateKeepHint();
   renderGarden();
+  renderMarket();
 }
 
 function renderProfile() {
@@ -3211,9 +3586,9 @@ function renderProfile() {
   $('#profile-body').innerHTML = `
     <aside class="me on-dark">
       <span class="avatar" aria-hidden="true">${avatarHtml(user)}</span>
-      <h1>${esc(user.name)}</h1>
-      ${user.bio ? `<p class="me-bio">${esc(user.bio)}</p>` : ''}
-      <dl>${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <h1 translate="no">${esc(user.name)}</h1>
+      ${user.bio ? `<p class="me-bio" translate="no">${esc(user.bio)}</p>` : ''}
+      <dl>${info.map(([k, v]) => `<div><dt>${k}</dt><dd${v === user.email || v === user.location ? ' translate="no"' : ''}>${esc(v)}</dd></div>`).join('')}</dl>
       <div class="me-actions">
         <button class="btn btn-lime" type="button" data-edit>Edit profile</button>
         <button class="btn btn-plain" type="button" data-logout>Log out</button>
@@ -3234,7 +3609,7 @@ function renderProfile() {
               <span class="tag">${u.view ? esc(VIEWS[u.view]?.label || 'Photo') : 'Example result'}</span>
               <button class="icon-btn" type="button" data-remove-upload="${esc(u.id)}" aria-label="Remove ${esc(u.file)}">${icon('trash-2')}</button></div>
             <h3>${PLANTS[u.plant]?.name || 'Plant'}${Number.isFinite(u.score) ? `, ${u.score}/100` : ''}</h3>
-            <p title="${esc(u.file)}">${esc(u.file)}</p><p>${shortDate(u.date)}</p>
+            <p title="${esc(u.file)}" translate="no">${esc(u.file)}</p><p>${shortDate(u.date)}</p>
           </li>`).join('')}</ul>`
         : `<div class="pf-empty"><h3>No photos yet</h3><p>Photos you upload and analyze are kept here. Our sample photos aren’t added.</p><a class="btn btn-dark" href="#scanner">${icon('scan-line')}Scan a plant</a></div>`}
       </section>
@@ -3344,6 +3719,7 @@ $('#delete-account').addEventListener('click', async e => {
     return;
   }
   db.remove(gardenKey());
+  db.remove(ordersKey());
   db.remove(uploadsKey());
   db.set(USERS, getUsers().filter(u => u.id !== user.id));
   edit.box.close();
@@ -3406,7 +3782,7 @@ addEventListener('storage', e => {
 if (!reducedMotion) {
   const LEAVES = [[3, 54, 34, -6], [17, 92, 46, -31], [34, 40, 30, -14], [52, 70, 42, -22], [69, 46, 33, -3], [82, 104, 50, -38], [94, 58, 37, -18]];
   const airWatch = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('run', e.isIntersecting)));
-  ['#welcome', '#how', '#scanner', '#features', '#my-plants', '#library', '.closing', '#profile'].forEach((sel, n) => {
+  ['#welcome', '#how', '#scanner', '#features', '#my-plants', '#library', '#marketplace', '.closing', '#profile'].forEach((sel, n) => {
     const air = document.createElement('div');
     air.className = 'air';
     air.setAttribute('aria-hidden', 'true');
@@ -3494,10 +3870,770 @@ Promise.race([document.fonts?.load('40px Rakkas', 'GREENERY'), new Promise(r => 
 })();
 
 /* ==========================================================================
+   Plant assistant
+   Finds the closest question in this guide and shows its answer. Nothing is sent
+   anywhere and no AI model is involved. To teach it something new, add a topic:
+   `words` are beginnings of words to listen for (English, then Azerbaijani written
+   with plain letters). "word$" must match exactly, "word:3" counts for more than 2.
+   ========================================================================== */
+const PLANT_WORDS = {
+  monstera: 'monster deliciosa', snake: 'snake sansev trifasciata ilan$ qaynana', lily: 'lily lilies spathi spatif zanbaq zanbag',
+  fiddle: 'fiddle ficus fikus lyrata lira', aloe: 'aloe alo$ aloy ezvay', pothos: 'pothos potos epiprem scindapsus'
+};
+/** Topics that have an answer for one particular plant. */
+const PLANT_TOPICS = {
+  water: { q: n => `How often should I water my ${n}?`, a: (p, n) => ({ text: [p.water + '.', `Check the soil about every ${p.days} days and water only if it’s dry enough.`] }) },
+  light: { q: n => `How much light does my ${n} need?`, a: p => ({ text: [p.light + '.', 'Turn the pot a quarter turn now and then so every side gets light.'] }) },
+  soil: { q: n => `What soil does my ${n} like?`, a: (p, n) => ({ text: [n.soil, 'Always use a pot with a drainage hole.'] }) },
+  humid: { q: n => `What air does my ${n} like?`, a: (p, n) => ({ text: [n.air] }) },
+  trouble: { q: n => `What can go wrong with my ${n}?`, a: (p, n) => ({ list: n.signs }) },
+  pets: { q: n => `Is my ${n} safe for pets?`, a: () => ({ text: ['No. Toxic to cats and dogs if chewed, so keep it out of their reach.', 'If a pet has eaten some, call your vet.'] }) },
+  about: { q: n => `Tell me about my ${n}`, a: (p, n) => ({ text: [n.lead] }) }
+};
+const PLANT_NEXT = { water: ['light', 'trouble'], light: ['water', 'humid'], soil: ['water', 'trouble'], humid: ['light', 'water'], trouble: ['water', 'light'], pets: ['water', 'about'], about: ['water', 'light', 'trouble'] };
+
+const TOPICS = {
+  water: { q: 'How often should I water my plants?', words: 'water suvar sula su$ suyu$ thirst often:1 tez$:1 drink',
+    a: { text: ['Go by the soil, not the calendar. Push a finger 2 to 3 cm into the soil: if it feels dry there, water.', 'Water slowly until it runs out of the bottom, then let it drain.', 'Most houseplants need this every 1 to 2 weeks. Snake plants and aloes can wait 2 to 3 weeks.'] }, next: ['overwater', 'tap', 'mine'] },
+  overwater: { q: 'How do I know if I water too much?', words: 'overwater:4 much:1 soggy:3 drown:3 cox$:1 artiq:1 mushy:3 root:3 rot$:3 rotting:3 curu:3 kok$:3 kokler:3 yas$:2',
+    a: { text: ['Soggy soil, yellow lower leaves and soft stems together usually mean too much water.', 'Stop watering and empty any water from the saucer.', 'If the soil still smells sour or stays wet, slide the plant out and cut away soft, brown roots.'] }, next: ['yellow', 'repot'] },
+  yellow: { q: 'Why are the leaves turning yellow?', words: 'yellow:3 pale:2 saral:3 sari:3 solgun:2',
+    a: { text: ['It depends on the soil:'], list: [['The soil is wet', 'Too much water is the usual reason. Let the top soil dry before you water again.'], ['The soil is dry', 'The plant is thirsty. Water it well once.'], ['Only one old leaf at the bottom', 'That is normal aging. You can remove it.']], go: 'scan' }, next: ['overwater', 'brown', 'light'] },
+  brown: { q: 'Why are the leaf tips brown and crispy?', words: 'brown:3 crisp:3 tip$:2 tips:2 edge:2 dry$:1 burn:2 qehveyi:3 quruyur:3 quruy:3 uclari:2 kenar:2 yanir:2',
+    a: { text: ['Crispy brown tips usually come from dry air, uneven watering or a build-up of fertilizer salts.', 'Water evenly, keep the plant away from radiators and flush the soil once with plain water.', 'Brown parts won’t turn green again. Watch whether the patch keeps growing.'], go: 'scan' }, next: ['humid', 'tap', 'spots'] },
+  droop: { q: 'Why is my plant drooping?', words: 'droop:3 wilt:3 sad$:2 limp:3 flop:3 solur:3 solub:3 solmus:3 sallan:3 eyil:2',
+    a: { text: ['Feel the soil first.'], list: [['The soil is dry', 'Water it well. Many plants stand up again within hours.'], ['The soil is wet', 'The roots may be struggling. Don’t water, and check that the pot drains.'], ['It was just moved or repotted', 'Give it a week or two to settle.']], go: 'scan' }, next: ['water', 'overwater'] },
+  fall: { q: 'Why is it losing leaves?', words: 'losing:3 lose:2 drop:2 fall:3 shed:3 tokul:4 tokur:4',
+    a: { text: ['A few old leaves now and then are normal, especially in winter.', 'Many at once usually follow a sudden change: a move, a cold draft, very dry soil or very wet soil.', 'Pick one bright spot away from drafts and keep the routine steady.'] }, next: ['droop', 'light', 'winter'] },
+  pests: { q: 'How do I get rid of bugs?', words: 'pest:3 bug:3 insect:3 mite:3 web:3 gnat:3 fly$:3 flies:3 mealy:3 aphid:3 sticky:3 hesarat:3 bocek:3 zererverici:3 gene$:3 geneler:3 milcek:3 hormcek:3 tor$:2 biti$:3 bitler$:3 yapisqan:3 qurd:3',
+    a: { text: ['Move it away from your other plants.', 'Rinse the leaves well, especially underneath.', 'Wipe the leaves with insecticidal soap and repeat after 5 to 7 days.', 'Check the undersides weekly until you’ve seen nothing for three weeks.'], go: 'scan' }, next: ['spots', 'clean'] },
+  spots: { q: 'What are the spots on the leaves?', words: 'spot:3 mark$:2 marks:2 fung:3 mold:3 mould:3 mildew:3 disease:2 leke:3 nokte:2 gobelek:3 kif$:3 xestelik:2',
+    a: { list: [['Dry patches on the sunny side', 'Too much direct sun'], ['Spots with a yellow ring', 'Fungal or bacterial leaf spot'], ['Tiny pale dots and fine webs', 'Spider mites']], text: ['Remove the most marked leaves with clean scissors.', 'Water the soil, not the leaves, and give the plant some space for air.'], go: 'scan' }, next: ['pests', 'brown'] },
+  light: { q: 'How much light does a plant need?', words: 'light:3 sun:3 window:2 dark:2 shade:3 isiq:3 isig:3 gunes:3 pencere:2 qaranliq:3 kolge:3',
+    a: { text: ['Most houseplants like bright light without direct sun, about a meter from a window.', 'Long, bare stems mean too little light. Pale, scorched patches mean too much.', 'Snake plants and pothos cope best with a dim corner.'] }, next: ['leggy', 'easy'] },
+  leggy: { q: 'Why does it grow slowly or look leggy?', words: 'leggy:4 slow:3 grow:2 stem:1 tall:1 boyum:3 uzan:2 zeif:2 inkisaf:2',
+    a: { text: ['Long, bare stems are reaching for light. Move it closer to a window, out of harsh sun.', 'Trim just above a leaf and it will branch out.', 'Slow growth in winter is normal.'] }, next: ['light', 'feed'] },
+  repot: { q: 'When should I repot?', words: 'repot:4 pot$:2 pots:2 soil:3 drain:2 dibcek:3 torpaq:3 torpag:3 kocur:3 deyisdir:1 drenaj:3',
+    a: { text: ['Every 1 to 2 years, or when roots grow out of the bottom. Spring is the best time.', 'Choose a pot only 2 to 4 cm wider, with a drainage hole.', 'Use a loose mix that drains well. Snake plants and aloes like a gritty cactus mix.'] }, next: ['water', 'feed'] },
+  feed: { q: 'Does my plant need fertilizer?', words: 'fertil:4 feed:3 nutri:3 gubre:4 qida:3 vitamin:2',
+    a: { text: ['From spring to autumn, a half-strength houseplant fertilizer once a month is enough.', 'Skip it in winter, right after repotting and when the plant is sick.', 'Too much leaves a white crust on the soil and brown leaf tips.'] }, next: ['repot', 'winter'] },
+  humid: { q: 'Is the air at home too dry?', words: 'humid:4 mist:3 air$:2 radiator:3 heating:3 rutubet:4 nem:3 hava$:2 havasi:2 ciskin:3 batareya:3 istilik:2',
+    a: { text: ['Brown, crisp leaf tips in the heating season are a good clue.', 'Group plants together or use a humidifier when the heating is on.', 'Misting feels nice but helps only for a few minutes.'] }, next: ['brown', 'winter'] },
+  winter: { q: 'What changes in winter?', words: 'winter:4 cold:3 season:3 summer:2 qis$:4 qisda:4 qisin:4 soyuq:3 fesil:3 movsum:3 yayda:2',
+    a: { text: ['Most houseplants slow down in winter. Water less and hold the fertilizer until spring.', 'Move them closer to the window, but keep leaves off the cold glass.', 'Keep them away from radiators and drafts.'] }, next: ['humid', 'feed'] },
+  tap: { q: 'Can I use tap water?', words: 'tap$:4 rainwater:4 filter:3 chlorin:4 kran:4 yagis:4 xlor:4 suzulmus:3',
+    a: { text: ['Usually yes. Let it reach room temperature first.', 'If a peace lily gets brown tips, try rainwater or filtered water.'] }, next: ['water', 'brown'] },
+  clean: { q: 'How do I clean the leaves?', words: 'clean:3 dust:3 wipe:3 shiny:2 temiz:3 toz$:3 tozu:3 sil$:2 silmek:2 parlaq:2',
+    a: { text: ['Wipe them with a soft, damp cloth every few weeks and support each leaf with your other hand.', 'Skip leaf shine products: they can clog the leaves.'] }, next: ['pests', 'light'] },
+  cuttings: { q: 'How can I grow a new plant from a cutting?', words: 'cutting:4 propagat:4 multiply:3 clone:3 calaq:3 coxalt:4 qelem:4 zog$:3 zogu:3 kokled:4',
+    a: { text: ['Pothos is the easiest one to start with. Cut a stem just below a leaf joint.', 'Stand it in a glass of water in a bright spot and change the water weekly.', 'When the roots are about 5 cm long, plant it in soil.'] }, next: ['repot', 'easy'] },
+  pets: { q: 'Which plants are safe for cats and dogs?', words: 'pet$:4 pets:4 cat$:4 cats:4 dog$:4 dogs:4 toxic:4 poison:4 pisik:4 pisiy:4 iti$:4 itim:4 itler:4 heyvan:4 zeher:4',
+    a: { text: ['All six plants in our library can make cats and dogs ill if chewed, so keep them out of reach.', 'Spider plants, calatheas and parlor palms are safer choices.', 'If a pet has eaten some, call your vet.'] }, next: ['easy', 'cuttings'] },
+  easy: { q: 'Which plant is best for a beginner?', words: 'beginner:4 easy:3 easiest:3 first$:2 starter:3 recommend:2 best$:2 kill:2 asan:3 baslayan:4 ilk$:2 meslehet:2 rahat:2',
+    a: { text: ['Start with a snake plant or a pothos. Both forgive missed waterings and cope with low light.', 'A fiddle leaf fig is the hardest of the six.'], go: 'library' }, next: ['about@snake', 'about@pothos'] },
+  scan: { q: 'How do I scan my plant?', words: 'scan:3 upload:3 photo:2 picture:2 camera:3 analy:3 skan:3 yukle:3 foto:2 sekil:2 sekl:2 kamera:3 analiz:3 yoxla:2 diagno:2',
+    a: { text: ['Open the Plant Scanner and add a photo, or try one of our samples.', 'Answer a few questions about soil, water and light. You can skip any of them.', 'Use daylight and fill the frame with the leaf that looks worst.'], go: 'scan' }, next: ['accurate', 'score', 'private'] },
+  score: { q: 'What does the health score mean?', words: 'score:4 100$:2 number:2 result:2 bal$:4 bali:4 xal$:4 netice:3 reqem:2',
+    a: { list: [['85 and up', 'Looking healthy. Keep going.'], ['60 to 84', 'Needs a little attention. Change one thing at a time.'], ['Below 60', 'Struggling. Check roots, soil and pests soon.']] }, next: ['accurate', 'mine'] },
+  accurate: { q: 'How accurate is a scan?', words: 'accura:4 trust:3 real$:2 reliable:4 wrong:2 ai$:3 deqiq:4 etibar:4 duzgun:3 sehv:2 si$:3 suni:3 intellekt:3',
+    a: { text: ['Scans measure the colors in your photos and combine them with your answers, so treat them as a guide rather than an expert diagnosis.', 'For a valuable or very sick plant, ask a garden center too.'] }, next: ['score', 'scan'] },
+  private: { q: 'What happens to my photos?', words: 'privacy:4 private:4 send$:2 sent$:2 store:2 data$:3 secure:3 safe$:2 happen:2 mexfi:4 gonder:3 tehlukesiz:2 melumat:2 saxlan:2',
+    a: () => ({ text: [$('#scan-note').textContent, 'If you sign up, photos you analyze are kept in your profile. You can remove them there at any time.'] }), next: ['account', 'scan'] },
+  account: { q: 'Why should I sign up?', words: 'account:4 sign:3 login:4 log$:2 register:4 profile:3 password:4 hesab:4 qeydiyyat:4 daxil:3 giris:3 profil:3 parol:4 sifre:4',
+    a: { text: ['An account keeps your own plants and every photo you analyze in one profile.', 'The scanner and the library work without one.'], go: 'signup' }, next: ['private', 'mine'] },
+  language: { q: 'Can I change the language?', words: 'language:4 azerbaijan:4 english:4 translat:4 dil$:4 dili:4 dilde:4 dilini:4 azerbaycan:4 ingilis:4 tercume:4',
+    a: { text: ['Yes. Use the EN and AZ buttons at the top of the page, or in the menu on a phone.'], go: 'language' }, next: ['scan', 'water'] },
+  shop: { q: 'Where can I order a new plant?', words: 'buy:4 order:4 shop:4 store$:3 stores:3 market:4 price:3 deliver:3 cart$:3 almaq:3 alim$:3 sifaris:4 magaza:4 bazar:4 marketpleys:4 qiymet:3 catdir:3 sebet:3',
+    a: { text: ['In the Marketplace. Choose your city to see stores near you and stores that deliver from abroad.', 'It is a preview for now: stores and prices are examples and orders are not sent.'], go: 'shop' }, next: ['easy', 'pets'] },
+  mine: { q: 'Which of my plants need water today?', words: 'mine$:3 my$:1 which$:1 today:2 due$:3 remind:3 collection:3 bugun:2 hansi:1 bitkilerim:3 bitkilerimi:3 kolleksiya:3 xatirlat:3',
+    a: () => {
+      if (!garden.length) return { text: ['Your shelf is empty', 'Scan a plant or save one from the library and it will show up here.'], go: 'library' };
+      const due = g => g.watered ? g.watered + PLANTS[g.key].days * DAY : Infinity, rows = [...garden].sort((x, y) => due(x) - due(y)).slice(0, 5);
+      const thirsty = garden.filter(g => nextWater(g) === 'Check soil today').length;
+      return { text: [thirsty ? 'Here is what is due. Feel the soil before you water.' : 'Nothing is due today. Here is what comes next:', ...(garden.some(g => g.sample) ? ['Plants marked “Sample” are examples, not yours.'] : [])],
+        list: rows.map(g => [PLANTS[g.key].name, nextWater(g)]), go: 'plants' };
+    }, next: ['water', 'score'] },
+  hello: { words: 'hello:2 hi$:2 hey$:2 salam:2 hola$:2 sabahin:2 axsamin:2', a: { text: ['Hello! What would you like to know?'] }, next: ['water', 'yellow', 'scan'] },
+  thanks: { words: 'thank:3 thx:3 great$:1 tesekkur:3 sagol:3 sag$:2 minnetdar:3', a: { text: ['You’re welcome. Happy growing!'] }, next: ['mine', 'winter'] },
+  lost: { a: { text: ['I don’t have an answer to that yet. I know about watering, light, soil, leaf problems, pests, the six library plants and this site.', 'Try other words, or pick one of these:'] }, next: ['yellow', 'water', 'scan', 'easy'] }
+};
+const HELPER_START = ['water', 'yellow', 'mine', 'scan', 'easy', 'pets'];
+const HELPER_GO = {
+  scan: () => ['Scan Your Plant', '#scanner', 'scan-line'], library: () => ['Browse the library', '#library', 'leaf'], plants: () => ['Open My Plants', '#my-plants', 'sprout'],
+  shop: () => ['Open the Marketplace', '#marketplace', 'globe'],
+  signup: () => !user && ['Sign up', 'signup'], language: () => [lang.now === 'az' ? 'Switch to English' : 'Switch to Azerbaijani', 'language']
+};
+
+/** Lower case, with ə as e, ı as i and so on, so people can type with or without Azerbaijani letters. */
+const foldText = s => s.replace(/İ/g, 'i').toLowerCase().replace(/[əı]/g, c => c === 'ə' ? 'e' : 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/bu gun/g, 'bugun').replace(/sag ol/g, 'sagol').replace(/tap water/g, 'tap');
+const oneTypo = (a, b) => { // at most one letter changed, added, missing or swapped with its neighbour
+  if (a === b) return true;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+};
+function hears(word, stem) {
+  if (stem.endsWith('$')) return word === stem.slice(0, -1) ? 1 : 0;
+  if (word.startsWith(stem)) return 1;
+  return stem.length > 4 && word[0] === stem[0] && [0, 1, -1].some(n => oneTypo(word.slice(0, stem.length + n), stem)) ? .6 : 0;
+}
+const topicWords = Object.entries(TOPICS).filter(([, t]) => t.words).map(([id, t]) => [id, t.words.split(' ').map(w => { const [stem, weight] = w.split(':'); return [stem, +(weight || 2)]; })]);
+const plantWords = Object.entries(PLANT_WORDS).map(([key, w]) => [key, w.split(' ')]);
+
+/** Free text in, question id out: "yellow", "water@snake" or "lost". */
+function understand(text, lastPlant) {
+  let words = foldText(text).split(/[^a-z0-9]+/).filter(Boolean);
+  const count = words.length, hit = plantWords.find(([, stems]) => words.some(w => stems.some(s => hears(w, s) === 1)));
+  let plant = hit?.[0] || '';
+  if (hit) words = words.filter(w => !hit[1].some(s => hears(w, s) === 1));
+  const ranked = topicWords.map(([id, stems]) => [id, words.reduce((sum, w) => sum + Math.max(0, ...stems.map(([s, n]) => hears(w, s) * n)), 0)]).filter(([, n]) => n >= 1.5).sort((a, b) => b[1] - a[1]);
+  const top = ranked[0]?.[0], forPlant = { repot: 'soil', leggy: 'light' }[top] || top;
+  // "And how much light?" right after a question about one plant still means that plant.
+  if (!plant && lastPlant && PLANT_TOPICS[forPlant] && (count <= 4 || words.some(w => ['it', 'its', 'onu', 'onun', 'ona'].includes(w)))) plant = lastPlant;
+  if (plant && top === 'private') return `pets@${plant}`; // "is it safe?"
+  if (plant && (!top || top === 'mine' || top === 'hello')) return `about@${plant}`;
+  if (plant && PLANT_TOPICS[forPlant]) return `${forPlant}@${plant}`;
+  return plant && top ? `${top}@${plant}` : top || 'lost';
+}
+const questionOf = id => { const [topic, plant] = id.split('@'); return plant ? PLANT_TOPICS[topic].q(PLANTS[plant].name) : TOPICS[topic].q; };
+function answerOf(id) {
+  const [topic, plant] = id.split('@');
+  if (plant && PLANT_TOPICS[topic]) return { title: PLANTS[plant].name, ...PLANT_TOPICS[topic].a(PLANTS[plant], PLANT_NOTES[plant]), next: PLANT_NEXT[topic].map(t => `${t}@${plant}`), page: plant };
+  const t = TOPICS[topic];
+  return { ...(typeof t.a === 'function' ? t.a() : t.a), next: plant ? [`trouble@${plant}`, ...t.next] : t.next };
+}
+
+const helper = { box: $('#helper'), panel: $('#helper-panel'), open: $('#helper-open'), log: $('#helper-log'), input: $('#helper-input'), plant: '', busy: false, timer: 0 };
+const helperSay = (cls, html) => {
+  const el = document.createElement('div');
+  el.className = `hm ${cls}`;
+  el.innerHTML = html;
+  helper.log.append(el);
+  return el;
+};
+/** Bring an answer into view from its first line; long ones are read from the top. */
+const helperScroll = el => helper.log.scrollTo({ top: Math.max(0, el.offsetTop - helper.log.offsetTop - 14), behavior: reducedMotion ? 'auto' : 'smooth' });
+function helperIdeas(ids) {
+  $('.helper-ideas', helper.log)?.remove();
+  const el = document.createElement('div');
+  el.className = 'helper-ideas';
+  el.innerHTML = ids.map((id, i) => `<button type="button" data-ask="${id}" style="--n:${i}">${questionOf(id)}</button>`).join('');
+  helper.log.append(el);
+}
+function helperAnswer(id) {
+  const a = answerOf(id), go = a.go && HELPER_GO[a.go](), parts = [];
+  if (a.title) parts.push(`<h3>${a.title}</h3>`);
+  const list = a.list && `<ul>${a.list.map(([b, ...rest]) => `<li><b>${b}</b>${rest.map(r => `<span>${r}</span>`).join('')}</li>`).join('')}</ul>`;
+  const text = (a.text || []).map(t => `<p>${t}</p>`);
+  // A lead-in comes before its list; advice that follows from a list comes after it.
+  parts.push(...(list && id.startsWith('spots') ? [list, ...text] : list ? [...text, list] : text));
+  if (go) parts.push(go[1][0] === '#' ? `<a class="btn btn-dark" href="${go[1]}">${icon(go[2])}${go[0]}</a>` : go[1] === 'signup' ? `<button class="btn btn-dark" type="button" data-auth="signup">${go[0]}</button>` : `<button class="btn btn-dark" type="button" data-switch-language>${go[0]}</button>`);
+  if (a.page) parts.push(`<button class="btn btn-quiet" type="button" data-plant-page="${a.page}">${icon('leaf')}Open plant guide</button>`);
+  const el = helperSay('hm-bot', parts.join(''));
+  [...el.children].forEach((c, i) => c.style.setProperty('--n', i));
+  helperIdeas(a.next);
+  return el;
+}
+function helperAsk(id, typed) {
+  if (helper.busy) return;
+  helper.busy = true;
+  helper.plant = id.split('@')[1] || (id === 'lost' ? helper.plant : '');
+  $('.helper-ideas', helper.log)?.remove();
+  const mine = helperSay('hm-you', '');
+  mine.textContent = typed || questionOf(id);
+  if (typed) mine.translate = false; // people's own words are never translated
+  const wait = helperSay('hm-bot hm-wait', '<i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i>');
+  wait.setAttribute('aria-hidden', 'true');
+  helper.log.scrollTo({ top: helper.log.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
+  helper.box.classList.add('thinking');
+  setTimeout(() => {
+    wait.remove();
+    helperAnswer(id);
+    helper.box.classList.remove('thinking');
+    helper.busy = false;
+    helperScroll(mine);
+  }, reducedMotion ? 0 : 750);
+}
+function setHelper(open) {
+  clearTimeout(helper.timer);
+  const was = helper.box.classList.contains('on');
+  if (open === was) return;
+  helper.open.setAttribute('aria-expanded', open);
+  helper.box.classList.toggle('on', open);
+  helper.box.classList.toggle('off', !open);
+  if (open) {
+    helper.panel.hidden = false;
+    if (!helper.log.children.length) {
+      helperSay('hm-bot', '<p>Hi! Ask me anything about your plants, or pick a question to start.</p>');
+      helperIdeas(HELPER_START);
+    }
+    // On touch screens the keyboard would cover the suggestions, so wait for a tap.
+    (matchMedia('(hover: hover)').matches ? helper.input : $('#helper-title')).focus({ preventScroll: true });
+  } else {
+    if (helper.panel.contains(document.activeElement)) { helper.box.classList.remove('on'); helper.open.focus({ preventScroll: true }); }
+    helper.timer = setTimeout(() => { helper.panel.hidden = true; helper.box.classList.remove('off'); }, reducedMotion ? 0 : 250);
+  }
+}
+helper.open.addEventListener('click', () => setHelper(!helper.box.classList.contains('on')));
+$('#helper-close').addEventListener('click', () => setHelper(false));
+helper.box.addEventListener('keydown', e => { if (e.key === 'Escape') setHelper(false); });
+$('#helper-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = helper.input.value.trim();
+  if (!text || helper.busy) return;
+  helper.input.value = '';
+  helperAsk(understand(text, helper.plant), text);
+});
+helper.log.addEventListener('click', e => {
+  const ask = e.target.closest('[data-ask]'), page = e.target.closest('[data-plant-page]');
+  if (ask) { helperAsk(ask.dataset.ask); helper.log.focus({ preventScroll: true }); }
+  if (e.target.closest('[data-switch-language]')) { e.target.closest('button').remove(); setLanguage(lang.now === 'az' ? 'en' : 'az'); helper.log.focus({ preventScroll: true }); }
+  if (e.target.closest('a') && innerWidth <= 1020) setHelper(false);
+  if (page) {
+    if (innerWidth <= 1020) setHelper(false);
+    if (!$('#profile').hidden) { location.hash = '#library'; setTimeout(() => openFeature('plant-' + page.dataset.plantPage), 60); }
+    else openFeature('plant-' + page.dataset.plantPage);
+  }
+});
+// The pot keeps an eye on the pointer.
+if (!reducedMotion && matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => {
+  helper.box.style.setProperty('--hx', (e.clientX / innerWidth * 2 - 1).toFixed(2));
+  helper.box.style.setProperty('--hy', (e.clientY / innerHeight * 2 - 1).toFixed(2));
+}, { passive: true });
+
+/* ==========================================================================
+   Marketplace
+   STORES are made-up examples. To go live, replace them with real partners and send
+   the order in placeOrder() to a server, which must also check prices and take payment.
+   A store is local when it is in the buyer's country; `world` stores ship anywhere.
+   Prices are in US dollars; buyers in Azerbaijan see manat at the fixed rate below.
+   ========================================================================== */
+const AZN_PER_USD = 1.7;
+const CITIES = { // name, country, latitude, longitude, other spellings (plain letters)
+  baku: ['Baku', 'Azerbaijan', 40.41, 49.87, 'baki'], sumqayit: ['Sumqayit', 'Azerbaijan', 40.59, 49.67, 'sumgait'], ganja: ['Ganja', 'Azerbaijan', 40.68, 46.36, 'gence'], mingachevir: ['Mingachevir', 'Azerbaijan', 40.77, 47.05, 'mingecevir'],
+  shaki: ['Shaki', 'Azerbaijan', 41.19, 47.17, 'seki sheki'], quba: ['Quba', 'Azerbaijan', 41.36, 48.51, 'guba'], lankaran: ['Lankaran', 'Azerbaijan', 38.75, 48.85, 'lenkeran'], nakhchivan: ['Nakhchivan', 'Azerbaijan', 39.21, 45.41, 'naxcivan'],
+  tbilisi: ['Tbilisi', 'Georgia', 41.72, 44.79, 'tiflis'], batumi: ['Batumi', 'Georgia', 41.64, 41.64, ''], istanbul: ['Istanbul', 'Türkiye', 41.01, 28.98, ''], ankara: ['Ankara', 'Türkiye', 39.93, 32.86, ''], izmir: ['Izmir', 'Türkiye', 38.42, 27.14, ''],
+  amsterdam: ['Amsterdam', 'Netherlands', 52.37, 4.9, ''], berlin: ['Berlin', 'Germany', 52.52, 13.4, ''], munich: ['Munich', 'Germany', 48.14, 11.58, 'munchen'], paris: ['Paris', 'France', 48.86, 2.35, ''], london: ['London', 'United Kingdom', 51.51, -.13, ''], manchester: ['Manchester', 'United Kingdom', 53.48, -2.24, ''],
+  newyork: ['New York', 'United States', 40.71, -74.01, 'nyc'], losangeles: ['Los Angeles', 'United States', 34.05, -118.24, ''], dubai: ['Dubai', 'United Arab Emirates', 25.2, 55.27, '']
+};
+const STORES = { // stock: plant, size, price
+  xazar: { name: 'Xəzər Greens', city: 'baku', stock: [['monstera', 'm', 24], ['snake', 's', 9], ['pothos', 's', 7], ['lily', 'm', 14]] },
+  bulvar: { name: 'Bulvar Botanics', city: 'baku', stock: [['fiddle', 'l', 48], ['monstera', 'l', 42], ['aloe', 's', 6]] },
+  kapaz: { name: 'Kəpəz Plant House', city: 'ganja', stock: [['snake', 'm', 13], ['pothos', 'm', 10], ['aloe', 'm', 9]] },
+  talish: { name: 'Talış Nursery', city: 'lankaran', stock: [['lily', 's', 8], ['monstera', 's', 11], ['fiddle', 'm', 27]] },
+  kura: { name: 'Kura Leaf', city: 'tbilisi', world: true, stock: [['monstera', 'm', 22], ['pothos', 'm', 9], ['snake', 'l', 26]] },
+  bosphor: { name: 'Bosphor Bloom', city: 'istanbul', world: true, stock: [['fiddle', 'm', 24], ['lily', 'm', 12], ['aloe', 'm', 8]] },
+  anatolia: { name: 'Anatolia Pots', city: 'ankara', stock: [['snake', 'm', 12], ['monstera', 'm', 21]] },
+  canal: { name: 'Canal & Leaf', city: 'amsterdam', world: true, stock: [['monstera', 's', 12], ['pothos', 's', 6], ['fiddle', 's', 15], ['snake', 's', 8]] },
+  spree: { name: 'Spree Stems', city: 'berlin', stock: [['lily', 'm', 15], ['snake', 'm', 16], ['monstera', 'm', 28]] },
+  feuille: { name: 'Petite Feuille Verte', city: 'paris', stock: [['fiddle', 'm', 34], ['aloe', 's', 8], ['pothos', 'm', 14]] },
+  thames: { name: 'Thames Glasshouse', city: 'london', world: true, stock: [['aloe', 'm', 12], ['lily', 'l', 29], ['monstera', 'l', 52]] },
+  hudson: { name: 'Hudson Fern Co.', city: 'newyork', world: true, stock: [['pothos', 'm', 16], ['fiddle', 'l', 64], ['snake', 'm', 19]] },
+  oasis: { name: 'Oasis Green Room', city: 'dubai', stock: [['snake', 'l', 34], ['aloe', 'm', 13], ['fiddle', 'm', 41]] }
+};
+const SIZES = { s: 'Small, 12 cm pot', m: 'Medium, 17 cm pot', l: 'Large, 24 cm pot' };
+const OTHER = 'other', PLACE_KEY = 'greenery.place.v1', CART_KEY = 'greenery.cart.v1';
+const ordersKey = (u = user) => 'greenery.orders.v1' + (u ? '.' + u.id : '');
+const market = { city: '', stores: 'all', plant: '', sort: 'near', box: $('#shop'), step: 'cart' };
+
+function kmBetween([, , lat1, lon1], [, , lat2, lon2]) {
+  const r = d => d * Math.PI / 180, h = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
+  return Math.round(12742 * Math.asin(Math.sqrt(h)));
+}
+const countryOf = city => CITIES[city]?.[1] || '';
+const currency = () => countryOf(market.city) === 'Azerbaijan' ? 'AZN' : 'USD';
+const inCurrency = usd => Math.round(usd * (currency() === 'AZN' ? AZN_PER_USD : 1));
+const money = (n, cur = currency()) => cur === 'AZN' ? `${n} ₼` : `$${n}`;
+
+/** How a store reaches the chosen place, or null when it doesn't deliver there. */
+function delivery(id) {
+  const s = STORES[id], local = countryOf(s.city) === countryOf(market.city);
+  if (!local && !s.world) return null;
+  const km = CITIES[market.city] ? kmBetween(CITIES[s.city], CITIES[market.city]) : null;
+  const [fee, from, to] = s.city === market.city ? [2, 1, 2] : local ? [4, 2, 4] : km !== null && km < 3000 ? [12, 5, 9] : [19, 8, 14];
+  return { local, km, fee: inCurrency(fee), from, to };
+}
+function offers() {
+  return Object.entries(STORES).flatMap(([id, s]) => {
+    const d = delivery(id);
+    return d ? s.stock.map(([plant, size, usd]) => ({ sku: `${id}/${plant}/${size}`, store: s, plant, size, price: inCurrency(usd), ...d })) : [];
+  });
+}
+const SORTS = { near: (a, b) => (a.km ?? 0) - (b.km ?? 0), price: (a, b) => a.price - b.price, fast: (a, b) => a.to - b.to || (a.km ?? 0) - (b.km ?? 0) };
+
+/* ---------- Where to deliver ---------- */
+/** A saved choice wins, then the location in the profile, then Baku. */
+function findPlace() {
+  const saved = db.get(PLACE_KEY);
+  if (saved === OTHER || CITIES[saved]) return saved;
+  const words = foldText(user?.location || '');
+  return words && Object.keys(CITIES).find(k => [foldText(CITIES[k][0]), ...CITIES[k][4].split(' ')].some(n => n && words.includes(n))) || 'baku';
+}
+function setPlace(city) {
+  db.set(PLACE_KEY, city);
+  market.city = city;
+  const here = offers(), before = getCart(), kept = before.filter(l => here.some(o => o.sku === l.sku));
+  if (kept.length < before.length) { db.set(CART_KEY, kept); toast('Some plants don’t ship there and were taken out of your cart'); }
+  renderMarket();
+}
+$('#market-city').innerHTML = [...new Set(Object.values(CITIES).map(c => c[1]))].map(country =>
+  `<optgroup label="${country}">${Object.entries(CITIES).filter(([, c]) => c[1] === country).map(([k, c]) => `<option value="${k}">${c[0]}</option>`).join('')}</optgroup>`).join('') + `<option value="${OTHER}">Another place</option>`;
+$('#market-plant').innerHTML = '<option value="">All plants</option>' + Object.entries(PLANTS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('');
+$('#market-city').addEventListener('change', e => setPlace(e.target.value));
+$('#market-plant').addEventListener('change', e => { market.plant = e.target.value; renderMarket(); });
+$('#market-sort').addEventListener('change', e => { market.sort = e.target.value; renderMarket(); });
+$('#market-locate').addEventListener('click', e => {
+  const btn = e.currentTarget, fail = () => { btn.disabled = false; toast('We couldn’t get your location. Please pick a city.'); };
+  if (!navigator.geolocation) return fail();
+  btn.disabled = true;
+  navigator.geolocation.getCurrentPosition(({ coords }) => { // compared here; the position is not stored or sent
+    btn.disabled = false;
+    const me = ['', '', coords.latitude, coords.longitude], [near, km] = Object.keys(CITIES).map(k => [k, kmBetween(me, CITIES[k])]).sort((a, b) => a[1] - b[1])[0];
+    setPlace(km < 400 ? near : OTHER);
+    toast(km < 400 ? `Nearest city: ${CITIES[near][0]}` : 'No city on our list is close, so you see worldwide delivery');
+  }, fail, { timeout: 10000, maximumAge: 600000 });
+});
+
+/* ---------- Offers ---------- */
+const offerCard = (o, i) => `
+  <article class="offer ${o.local ? '' : 'far'}" style="--n:${i}">
+    <div class="offer-pic"><img class="cover" loading="lazy" src="${photo(PLANTS[o.plant].img, 560, 560)}" alt="${PLANTS[o.plant].alt}"><span class="tag">${icon(o.local ? 'map-pin' : 'globe')}${o.local ? 'Local' : 'Global'}</span></div>
+    <div class="offer-body"><h4>${PLANTS[o.plant].name}</h4><p class="offer-size">${SIZES[o.size]}</p>
+      <ul><li>${icon(o.local ? 'map-pin' : 'globe')}<div><b translate="no">${esc(o.store.name)}</b><br><span>${CITIES[o.store.city][0]}</span>${o.km ? `, <span>${o.km.toLocaleString('en').replace(',', ' ')} km away</span>` : ''}</div></li><li>${icon('truck')}<span>Delivery in ${o.from}–${o.to} days</span></li></ul>
+      <div class="offer-buy"><strong>${money(o.price)}</strong><button class="btn btn-dark" type="button" data-buy="${o.sku}" aria-label="Add to cart: ${PLANTS[o.plant].name}">${icon('plus')}Add</button></div>
+    </div></article>`;
+
+function renderMarket() {
+  market.city = findPlace();
+  $('#market-city').value = market.city;
+  $$('[data-stores]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stores === market.stores));
+  const all = offers(), list = all.filter(o => !market.plant || o.plant === market.plant).sort(SORTS[market.sort]);
+  const count = l => new Set(l.map(o => o.store)).size, stores = n => n === 1 ? '1 store delivers here' : `${n} stores deliver here`;
+  const group = (kind, title) => {
+    const mine = list.filter(o => o.local === (kind === 'local')), short = market.stores === 'all' && mine.length > 4;
+    if (!mine.length) return '';
+    return `<div class="market-group"><div class="market-group-head"><div><h3>${title}</h3><p>${stores(count(mine))}</p></div>${short ? `<button class="btn btn-quiet" type="button" data-stores="${kind}">Show all ${mine.length}${icon('arrow-right')}</button>` : ''}</div>
+      <div class="offers">${(short ? mine.slice(0, 4) : mine).map(offerCard).join('')}</div></div>`;
+  };
+  const html = (market.stores !== 'global' ? group('local', 'From stores near you') : '') + (market.stores !== 'local' ? group('global', 'From around the world') : '');
+  $('#market-offers').innerHTML = html || `<div class="market-empty"><h3>No stores for this choice</h3><p>Try all stores, another plant or a different city.</p></div>`;
+  $('#market-status').textContent = stores(count(list));
+  renderCartButton();
+  renderOrders();
+}
+$('#marketplace').addEventListener('click', e => {
+  const kind = e.target.closest('[data-stores]'), buy = e.target.closest('[data-buy]'), got = e.target.closest('[data-arrived]'), drop = e.target.closest('[data-cancel-order]');
+  if (kind) {
+    const fromGroup = !kind.closest('.seg');
+    market.stores = kind.dataset.stores;
+    renderMarket();
+    $(`.market .seg [data-stores="${market.stores}"]`).focus({ preventScroll: true });
+    if (fromGroup) glide($('#market-offers'));
+  }
+  if (buy) { changeCart(buy.dataset.buy, 1); flyToCart(buy); toast('Added to your cart'); }
+  if (got) receiveOrder(got.dataset.arrived);
+  if (drop) {
+    db.set(ordersKey(), getOrders().filter(o => o.id !== drop.dataset.cancelOrder));
+    renderOrders();
+    toast('Order removed');
+  }
+});
+
+/* ---------- Cart ---------- */
+const getCart = () => { const c = db.get(CART_KEY); return Array.isArray(c) ? c.filter(l => l && typeof l.sku === 'string' && l.n > 0) : []; };
+function changeCart(sku, by) {
+  const cart = getCart(), line = cart.find(l => l.sku === sku);
+  if (line) line.n = Math.min(20, line.n + by); else cart.push({ sku, n: 1 });
+  db.set(CART_KEY, cart.filter(l => l.n > 0));
+  renderCartButton();
+}
+/** Lines that can be delivered to the chosen place, one parcel per store. */
+function parcels() {
+  const here = offers(), byStore = new Map();
+  getCart().forEach(l => {
+    const o = here.find(x => x.sku === l.sku);
+    if (!o) return;
+    if (!byStore.has(o.store)) byStore.set(o.store, { ...o, lines: [] });
+    byStore.get(o.store).lines.push({ ...o, n: l.n });
+  });
+  const list = [...byStore.values()], goods = list.flatMap(p => p.lines).reduce((s, l) => s + l.price * l.n, 0), fees = list.reduce((s, p) => s + p.fee, 0);
+  return { list, goods, fees, total: goods + fees, n: list.flatMap(p => p.lines).reduce((s, l) => s + l.n, 0) };
+}
+function renderCartButton() {
+  const { n } = parcels();
+  $('#cart-fab').hidden = !n;
+  $('#cart-fab b').textContent = n;
+}
+/** A leaf carries the plant over to the cart button. */
+function flyToCart(from) {
+  if (reducedMotion) return;
+  const a = from.getBoundingClientRect(), b = $('#cart-fab').getBoundingClientRect(), leaf = document.createElement('div');
+  leaf.innerHTML = '<svg class="fly-leaf" aria-hidden="true" viewBox="7 7 18 18"><path d="M8 24C8 14 14 8 24 8c0 10-6 16-16 16Z"/></svg>';
+  const el = leaf.firstChild, x = a.left + a.width / 2, y = a.top + a.height / 2, dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  document.body.append(el);
+  el.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px, ${Math.min(dy, 0) - 90}px) rotate(160deg) scale(1.3)`, offset: .5 }, { transform: `translate(${dx}px, ${dy}px) rotate(340deg) scale(.4)` }], { duration: 850, easing: 'cubic-bezier(.45, 0, .4, 1)' });
+  setTimeout(() => el.remove(), 840);
+}
+
+function renderShop(step = market.step) {
+  market.step = step;
+  const { list, goods, fees, total } = parcels(), body = $('#shop-body'), place = CITIES[market.city]?.[0] || 'Another place';
+  if (step === 'done') {
+    body.innerHTML = `<div class="shop-done">${icon('check')}<h2 id="shop-title" tabindex="-1">Your preview order is saved</h2><p>Follow it under Your orders. No store was contacted and nothing was charged.</p><div class="shop-actions"><button class="btn btn-dark" type="button" data-see-orders>See your orders</button></div></div>`;
+    return;
+  }
+  if (!list.length) {
+    body.innerHTML = '<h2 id="shop-title" tabindex="-1">Your cart is empty</h2><p>Add a plant from the marketplace and it will wait for you here.</p><div class="shop-actions"><button class="btn btn-dark" type="button" data-close>Keep looking</button></div>';
+    return;
+  }
+  const sum = `<dl class="cart-sum"><div><dt>Plants</dt><dd>${money(goods)}</dd></div><div><dt>Delivery</dt><dd>${money(fees)}</dd></div><div><dt>Total</dt><dd>${money(total)}</dd></div></dl>`;
+  body.innerHTML = step === 'cart' ? `
+    <h2 id="shop-title" tabindex="-1">Your cart</h2><p class="shop-place"><span>Deliver to</span>: <b>${place}</b></p>
+    ${list.map(p => `<section class="cart-store"><header><h3 translate="no">${esc(p.store.name)}</h3><span>Delivery in ${p.from}–${p.to} days</span></header>
+      ${p.lines.map(l => `<div class="cart-line"><img src="${photo(PLANTS[l.plant].img, 120, 120)}" alt=""><div><b>${PLANTS[l.plant].name}</b><small>${SIZES[l.size]}</small></div>
+        <div class="qty"><button type="button" data-qty="-1" data-sku="${l.sku}" aria-label="One less: ${PLANTS[l.plant].name}">${icon('minus')}</button><output>${l.n}</output><button type="button" data-qty="1" data-sku="${l.sku}" aria-label="One more: ${PLANTS[l.plant].name}">${icon('plus')}</button></div><strong>${money(l.price * l.n)}</strong></div>`).join('')}</section>`).join('')}
+    ${sum}
+    ${list.some(p => !p.local) ? `<p class="note">${icon('globe')}<span>Plants from abroad can need a plant health certificate and may be subject to import tax. Check your country’s rules before a real order.</span></p>` : ''}
+    <div class="shop-actions"><button class="btn btn-dark btn-lg" type="button" data-checkout>Continue to delivery</button></div>` : `
+    <h2 id="shop-title" tabindex="-1">Delivery details</h2><p class="shop-place"><span>Deliver to</span>: <b>${place}</b></p>
+    <form id="shop-form" novalidate><p class="form-error" id="shop-error" role="alert" hidden></p>
+      <div class="field"><label for="shop-name">Name</label><input id="shop-name" autocomplete="name" maxlength="60" value="${esc(user?.name || '')}"></div>
+      <div class="field"><label for="shop-address">Street and house number</label><input id="shop-address" autocomplete="street-address" maxlength="120"></div>
+      ${sum}
+      <p class="note">${icon('info')}<span>This is a preview, so there is no payment. Your name and address are not saved or sent.</span></p>
+      <div class="shop-actions"><button class="btn btn-quiet btn-lg" type="button" data-back>Back to cart</button><button class="btn btn-dark btn-lg" type="submit">Place preview order</button></div></form>`;
+}
+function openShop() {
+  renderShop('cart');
+  if (!market.box.open) market.box.showModal();
+  $('#shop-title').focus({ preventScroll: true });
+}
+$('#cart-fab').addEventListener('click', openShop);
+market.box.addEventListener('click', e => {
+  const t = s => e.target.closest(s), qty = t('[data-qty]');
+  if (e.target === market.box || t('[data-close]')) return market.box.close();
+  if (qty) {
+    const { sku } = qty.dataset, by = qty.dataset.qty;
+    changeCart(sku, +by);
+    renderShop('cart');
+    ($(`[data-sku="${sku}"][data-qty="${by}"]`) || $('#shop-title')).focus({ preventScroll: true });
+  }
+  if (t('[data-checkout]')) { renderShop('details'); market.box.scrollTop = 0; $(user ? '#shop-address' : '#shop-name').focus(); }
+  if (t('[data-back]')) { renderShop('cart'); $('#shop-title').focus(); }
+  if (t('[data-see-orders]')) {
+    market.box.close();
+    if (!$('#profile').hidden) location.hash = '#marketplace';
+    setTimeout(() => glide($('#market-orders')), 60);
+  }
+});
+market.box.addEventListener('submit', e => {
+  e.preventDefault();
+  const fail = (msg, field) => showFormError($('#shop-error'), msg, field);
+  if (!$('#shop-name').value.trim()) return fail('Please enter your name.', $('#shop-name'));
+  if ($('#shop-address').value.trim().length < 5) return fail('Please enter your street and house number.', $('#shop-address'));
+  if (!placeOrder()) return fail('This browser’s storage is full or blocked, so the order could not be saved.');
+  renderShop('done');
+  market.box.scrollTop = 0;
+  $('#shop-title').focus({ preventScroll: true });
+});
+
+/* ---------- Orders ---------- */
+const getOrders = () => { const list = db.get(ordersKey()); return Array.isArray(list) ? list.filter(o => o?.lines?.every(l => PLANTS[l.plant])) : []; };
+function placeOrder() {
+  const { list, total } = parcels();
+  if (!list.length) return false;
+  const order = { id: newId(), date: Date.now(), by: Date.now() + Math.max(...list.map(p => p.to)) * DAY, total, cur: currency(), lines: list.flatMap(p => p.lines).map(l => ({ plant: l.plant, size: l.size, n: l.n })) };
+  if (!db.set(ordersKey(), [order, ...getOrders()])) return false;
+  db.remove(CART_KEY);
+  renderCartButton();
+  renderOrders();
+  return true;
+}
+function renderOrders() {
+  const box = $('#market-orders'), list = getOrders();
+  box.hidden = !list.length;
+  box.innerHTML = !list.length ? '' : `<div class="market-group-head"><div><h3>Your orders</h3><p>Preview orders, kept in this browser.</p></div></div><ul class="orders">${list.map(o => `
+    <li class="order"><div class="order-pics">${o.lines.slice(0, 3).map(l => `<img src="${photo(PLANTS[l.plant].img, 120, 120)}" alt="">`).join('')}</div>
+      <div class="order-what">${o.lines.map((l, i) => `${i ? ', ' : ''}<b>${PLANTS[l.plant].name}</b>${l.n > 1 ? ` × ${l.n}` : ''}`).join('')}<p><span>${o.done ? 'Arrived' : `Expected by ${shortDate(o.by)}`}</span>, ${money(o.total, o.cur)}</p></div>
+      ${o.done ? '' : `<button class="btn btn-dark" type="button" data-arrived="${esc(o.id)}">${icon('sprout')}Add to My Plants</button>`}
+      <button class="btn btn-quiet" type="button" data-cancel-order="${esc(o.id)}">${o.done ? 'Remove' : 'Cancel order'}</button></li>`).join('')}</ul>`;
+}
+function receiveOrder(id) {
+  const list = getOrders(), order = list.find(o => o.id === id);
+  if (!order || order.done) return;
+  order.done = true;
+  db.set(ordersKey(), list);
+  const plants = order.lines.flatMap(l => Array(l.n).fill(l.plant));
+  plants.forEach((key, i) => addPlant({ id: `p${Date.now()}${i}`, key, bought: 1 }));
+  renderOrders();
+  if (plants.length > 1) toast('Your new plants are in My Plants');
+}
+
+/* ==========================================================================
+   Languages
+   The page is written in English. With Azerbaijani on, every text and label that
+   appears is looked up in AZ below and swapped, so scans, forms and open windows
+   survive a switch. Anything missing from the list simply stays English.
+   In a key, {n} is a number, {t} is a piece that gets translated too, and {} is
+   kept as it is (names, files). $1, $2 put them into the translation.
+   Text inside translate="no" is left alone: use it for what people typed.
+   ========================================================================== */
+const AZ = {
+  // Page and navigation
+  'GREENERY | Give your plants the care they deserve': 'GREENERY | Bitkilərinizə layiq olduqları qayğını göstərin',
+  'GREENERY helps you identify your plants, spot possible health problems early and give them the care they deserve.': 'GREENERY bitkilərinizi tanımağa, mümkün sağlamlıq problemlərini erkən görməyə və onlara layiq olduqları qayğını göstərməyə kömək edir.',
+  'Skip to content': 'Məzmuna keç', 'GREENERY, back to top': 'GREENERY, yuxarı qayıt', 'Main': 'Əsas menyu', 'Home': 'Ana səhifə', 'Plant Scanner': 'Bitki skaneri', 'My Plants': 'Bitkilərim', 'Plant Library': 'Bitki kitabxanası',
+  'Log In': 'Daxil ol', 'Log in': 'Daxil ol', 'Get Started': 'Başla', 'Your profile,': 'Profiliniz,', 'Your profile': 'Profiliniz', 'My Profile': 'Profilim', 'Open menu': 'Menyunu aç', 'Close menu': 'Menyunu bağla', 'Close': 'Bağla', 'Language': 'Dil',
+
+  // Opening screen and hero
+  'Quick links': 'Sürətli keçidlər', 'Discover': 'Kəşf edin', 'Your greens': 'Yaşıllığınız', 'Features': 'İmkanlar', 'Give your plants the care they deserve.': 'Bitkilərinizə layiq olduqları qayğını göstərin.', 'Continue to the page': 'Səhifəyə davam et',
+  'YOUR PERSONAL AI PLANT ASSISTANT': 'BİTKİLƏRİNİZ ÜÇÜN Sİ KÖMƏKÇİSİ', 'Your plants deserve': 'Bitkiləriniz daha çox', 'a little': '', 'more love.': 'sevgiyə layiqdir.',
+  'Discover what your plants need. Identify diseases, understand their health, and give them the care they deserve — all with the power of AI.': 'Bitkilərinizin nəyə ehtiyacı olduğunu öyrənin. Süni intellektin gücü ilə xəstəlikləri tanıyın, sağlamlıqlarını anlayın və onlara layiq olduqları qayğını göstərin.',
+  'Scan Your Plant': 'Bitkinizi skan edin', 'Explore Features': 'İmkanlara baxın', 'Made for plant lovers, beginners & everyone in between.': 'Bitki sevənlər, yeni başlayanlar və hər kəs üçün.',
+  'A young monstera in a cream ceramic pot, lit by soft window light': 'Krem rəngli saxsı dibçəkdə, pəncərədən düşən yumşaq işıqda gənc monstera', 'PLANT HEALTH': 'BİTKİNİN SAĞLAMLIĞI', 'Looking healthy!': 'Sağlam görünür!',
+
+  // How it works
+  'Plant care, made effortless.': 'Bitki qulluğu indi daha asandır.', 'Upload': 'Yükləyin', 'Take a picture of your plant or upload an existing photo.': 'Bitkinizin şəklini çəkin və ya hazır fotonu yükləyin.', 'Analyze': 'Analiz edin', 'Our AI examines your plant and identifies potential health problems.': 'Süni intellektimiz bitkinizi yoxlayır və mümkün sağlamlıq problemlərini müəyyən edir.', 'Care': 'Qulluq edin', 'Get personalized recommendations to help your plant thrive.': 'Bitkinizin yaxşı böyüməsi üçün fərdi tövsiyələr alın.',
+  'Water when the top soil is dry': 'Torpağın üstü quruyanda suvarın', 'Move closer to the window': 'Pəncərəyə yaxınlaşdırın', 'Wipe dust off the leaves': 'Yarpaqların tozunu silin',
+
+  // Scanner
+  'Meet your plant’s new doctor.': 'Bitkinizin yeni həkimi ilə tanış olun.', 'One photo is all it takes to understand what your plant needs.': 'Bitkinizin nəyə ehtiyacı olduğunu anlamaq üçün bir foto kifayətdir.',
+  'How many photos': 'Foto sayı', 'One photo': 'Bir foto', 'Multiple views': 'Bir neçə görünüş', 'Add up to five views. Leaves, soil and stems each tell a different part of the story.': 'Beşə qədər görünüş əlavə edin. Yarpaqlar, torpaq və gövdə bitki haqqında fərqli məlumat verir.', 'A quick check from a single picture. Tell us what it shows.': 'Bir şəkillə sürətli yoxlama. Şəkildə nə olduğunu seçin.',
+  'Views of your plant': 'Bitkinizin görünüşləri', 'What the photo shows': 'Fotoda nə var', 'Whole plant': 'Bütöv bitki', 'Leaf': 'Yarpaq', 'Underside': 'Yarpağın altı', 'Soil': 'Torpaq', 'Stem': 'Gövdə', '{t}, photo added': '$1, foto əlavə edilib', '{t}, no photo yet': '$1, hələ foto yoxdur',
+  'Add a photo of the whole plant': 'Bütöv bitkinin fotosunu əlavə edin', 'Step back until the pot and all the leaves fit.': 'Dibçək və bütün yarpaqlar kadra sığana qədər geri çəkilin.', 'Shows overall color, shape and drooping.': 'Ümumi rəngi, formanı və solğunluğu göstərir.',
+  'Add a close-up of a leaf': 'Yarpağın yaxın planını əlavə edin', 'Fill the frame with the leaf that looks worst, in daylight.': 'Gün işığında ən pis görünən yarpaqla kadrı doldurun.', 'Lets us measure yellow and brown areas.': 'Sarı və qəhvəyi sahələri ölçməyə imkan verir.',
+  'Turn a leaf over': 'Yarpağı çevirin', 'Pests and their eggs usually hide underneath.': 'Zərərvericilər və yumurtaları adətən yarpağın altında gizlənir.', 'The best place to spot pests early.': 'Zərərvericiləri erkən görmək üçün ən yaxşı yer.',
+  'Add a photo of the soil': 'Torpağın fotosunu əlavə edin', 'Shoot from above, with as little of the plant as possible.': 'Yuxarıdan çəkin, kadrda bitki mümkün qədər az olsun.', 'Soil color hints at how wet it is.': 'Torpağın rəngi nə qədər nəm olduğunu göstərə bilər.',
+  'Add a photo of the stem and base': 'Gövdənin və dibinin fotosunu əlavə edin', 'Get close to where the plant meets the soil.': 'Bitkinin torpaqdan çıxdığı yerə yaxınlaşın.', 'Soft or dark stems can mean rot.': 'Yumşaq və ya tünd gövdə çürümə əlaməti ola bilər.', '{t} You can drop several photos at once.': '$1 Bir neçə fotonu eyni anda ata bilərsiniz.',
+  'Browse files': 'Fayl seçin', 'Take photo': 'Şəkil çəkin', 'JPG, PNG or WEBP, up to 15 MB each': 'JPG, PNG və ya WEBP, hər biri 15 MB-a qədər', 'Remove image': 'Şəkli sil', 'Choose plant photos': 'Bitki fotolarını seçin', 'Take a plant photo': 'Bitkinin şəklini çəkin', 'No photo handy?': 'Fotonuz yoxdur?', 'Try one of ours.': 'Bizimkini sınayın.',
+  'Use sample photo: monstera leaf with dry edges': 'Nümunə foto: kənarları qurumuş monstera yarpağı', 'Use sample photo: potted monstera': 'Nümunə foto: dibçəkdə monstera', 'Use sample photo: monstera on a stool': 'Nümunə foto: kətil üstündə monstera',
+  'Your photo: {t}': 'Fotonuz: $1', '{n} of {n} views added': 'Görünüş: $1 / $2', 'Leaf and soil help the most': 'Ən faydalısı yarpaq və torpaqdır', 'Plenty to work with': 'Yoxlama üçün kifayətdir', 'Sample photo, {}': 'Nümunə foto, $1',
+  'Analyzing…': 'Analiz edilir…', 'Analyze again': 'Yenidən analiz et', 'Analyze {n} photos': '$1 fotonu analiz et', 'Analyze Plant': 'Bitkini analiz et',
+  'Tell us what you see': 'Nə gördüyünüzü deyin', 'Skip anything you’re not sure about. Every answer makes the advice more precise.': 'Əmin olmadığınız sualları keçin. Hər cavab məsləhəti daha dəqiq edir.', 'Which plant is it?': 'Bu hansı bitkidir?', 'Not sure': 'Əmin deyiləm',
+  'Your photos are measured on this device and aren’t sent anywhere.': 'Fotolarınız bu cihazda ölçülür və heç yerə göndərilmir.', 'Your photos are measured on this device. If you’re logged in, small copies are saved to your account.': 'Fotolarınız bu cihazda ölçülür. Daxil olmusunuzsa, kiçik nüsxələri hesabınızda saxlanılır.',
+  'How does the soil feel?': 'Torpaq əllə necə hiss olunur?', 'Dry': 'Quru', 'Damp': 'Nəm', 'Soggy': 'Çox yaş', 'When did you last water it?': 'Son dəfə nə vaxt suvarmısınız?', 'Last 3 days': 'Son 3 gündə', 'About a week ago': 'Təxminən bir həftə əvvəl', '2 weeks or more': '2 həftə və ya daha çox',
+  'How much light does it get?': 'Nə qədər işıq alır?', 'Dim corner': 'Qaranlıq künc', 'Bright, no direct sun': 'İşıqlı, birbaşa günəşsiz', 'Direct sun': 'Birbaşa günəş', 'Anything you’ve noticed?': 'Nəsə diqqətinizi çəkib?', 'Yellow leaves': 'Sarı yarpaqlar', 'Crispy edges': 'Qurumuş kənarlar', 'Drooping': 'Solğunluq', 'Spots': 'Ləkələr', 'Bugs, webs or sticky leaves': 'Həşərat, tor və ya yapışqan yarpaqlar', 'Soft stems': 'Yumşaq gövdə', 'Long, bare stems': 'Uzun, çılpaq gövdələr',
+  'Checking your plant': 'Bitkiniz yoxlanılır', 'Scan progress': 'Skan gedişatı', 'Checking photo quality': 'Foto keyfiyyəti yoxlanılır', 'Measuring leaf and soil color': 'Yarpaq və torpaq rəngi ölçülür', 'Adding your answers': 'Cavablarınız əlavə edilir', 'Writing your care plan': 'Qulluq planınız hazırlanır',
+  '{t} photo added.': '$1: foto əlavə edildi.', 'Image removed.': 'Şəkil silindi.', 'Checking your plant.': 'Bitkiniz yoxlanılır.',
+  '{} could not be opened. Please try a different photo.': '$1 açılmadı. Başqa foto sınayın.', '{} isn’t supported. Please use JPG, PNG or WEBP photos.': '$1 dəstəklənmir. JPG, PNG və ya WEBP foto seçin.', '{} is over 15 MB. Please choose a smaller one.': '$1 15 MB-dan böyükdür. Daha kiçik foto seçin.', 'There was room for {n} more, so the rest were left out.': 'Yalnız $1 boş yer var idi, qalanları əlavə edilmədi.', 'One photo at a time here. Switch to Multiple views to add more.': 'Burada yalnız bir foto olur. Daha çoxu üçün “Bir neçə görünüş”ə keçin.', 'Please drop an image file saved on your computer.': 'Kompüterinizdə saxlanılmış şəkil faylını atın.',
+
+  // Scan result
+  '{n} photo, {n} answer': '$1 foto, $2 cavab', '{n} photos, {n} answer': '$1 foto, $2 cavab', '{n} photo, {n} answers': '$1 foto, $2 cavab', '{n} photos, {n} answers': '$1 foto, $2 cavab',
+  'Your plant': 'Bitkiniz', 'You told us it’s a': 'Seçdiyiniz bitki', 'Plant check': 'Bitki yoxlaması', 'Health score': 'Sağlamlıq balı', 'Not enough to score yet': 'Bal üçün məlumat azdır', 'Looking healthy': 'Sağlam görünür', 'Needs a little attention': 'Bir az diqqət istəyir', 'Needs help soon': 'Tezliklə kömək lazımdır',
+  'Most likely': 'Ən çox ehtimal', 'One more thing': 'Bir şey də var', 'Good news': 'Yaxşı xəbər', 'Add a leaf photo or two answers to get a score': 'Bal almaq üçün yarpaq fotosu və ya iki cavab əlavə edin', 'No clear problem found': 'Aydın problem tapılmadı', 'No clear problem found.': 'Aydın problem tapılmadı.',
+  'Save this scan to': 'Bu skanı saxlayın', 'A new plant': 'Yeni bitki', '{t}, added {t}': '$1, əlavə edilib: $2', 'Save to My Plants': 'Bitkilərimə əlavə et', 'Saved': 'Saxlanıldı', 'Full report': 'Tam hesabat', 'Change answers': 'Cavabları dəyiş', 'Scan another': 'Başqasını skan et',
+  'A guide based on color measurements and your answers, not an expert diagnosis.': 'Bu, rəng ölçmələrinə və cavablarınıza əsaslanan məsləhətdir, mütəxəssis diaqnozu deyil.',
+  'Result ready: not enough to score yet. {t}': 'Nəticə hazırdır: bal üçün məlumat azdır. $1', 'Result ready: health score {n} out of 100. {t}': 'Nəticə hazırdır: sağlamlıq balı 100-dən $1. $2', 'Most likely: {t}.': 'Ən çox ehtimal: $1.',
+  'Sign up': 'Qeydiyyatdan keç', 'to keep this photo in your profile.': 'və bu foto profilinizdə qalsın.', 'to keep these photos in your profile.': 'və bu fotolar profilinizdə qalsın.', 'This photo is in': 'Bu foto artıq', 'These photos are in': 'Bu fotolar artıq', 'your profile': 'profilinizdədir', 'This photo could not be kept because storage is full.': 'Yaddaş dolu olduğu üçün bu foto saxlanılmadı.', 'These photos could not be kept because storage is full.': 'Yaddaş dolu olduğu üçün bu fotolar saxlanılmadı.',
+
+  // Report
+  'Your full report': 'Tam hesabatınız', 'What your photos and answers point to, and what to do about it.': 'Foto və cavablarınızın nəyi göstərdiyi və nə etməli olduğunuz.', 'Nothing worrying came up. Here is what we looked at and how to keep it that way.': 'Narahatedici heç nə tapılmadı. Nəyə baxdığımız və bitkini necə belə saxlamaq lazım olduğu aşağıdadır.', 'Copy report': 'Hesabatı kopyala', 'Report copied': 'Hesabat kopyalandı', 'Copying isn’t allowed in this browser': 'Bu brauzerdə kopyalamağa icazə yoxdur',
+  'What each photo shows': 'Hər foto nə göstərir', 'Green {n}%': 'Yaşıl $1%', 'Yellow {n}%': 'Sarı $1%', 'Brown {n}%': 'Qəhvəyi $1%',
+  'This photo could not be measured, so only your answers were used.': 'Bu foto ölçülə bilmədi, ona görə yalnız cavablarınız nəzərə alındı.', 'Quite dark. Daylight would give a truer reading.': 'Çox qaranlıqdır. Gün işığında nəticə daha dəqiq olar.', 'Very bright, so colors may be washed out.': 'Çox parlaqdır, rənglər solğun görünə bilər.', 'Looks soft or blurry. A sharper photo would help.': 'Bulanıq görünür. Daha aydın foto kömək edər.',
+  'Mostly leaves in the frame, so the soil could not be read.': 'Kadrda əsasən yarpaqlar var, ona görə torpaq oxunmadı.', 'Dark soil, which often means it is still damp.': 'Torpaq tünddür, bu çox vaxt hələ nəm olduğunu göstərir.', 'Pale soil, which often means it has dried out.': 'Torpaq açıq rənglidir, bu çox vaxt quruduğunu göstərir.', 'Medium soil color. Feel it with a finger to be sure.': 'Torpağın rəngi orta tondadır. Əmin olmaq üçün barmağınızla yoxlayın.', 'Press the stem gently: it should feel firm, not soft or hollow.': 'Gövdəni ehmalca sıxın: yumşaq və ya boş deyil, möhkəm olmalıdır.',
+  'We couldn’t find much leaf in this photo. Try getting closer.': 'Bu fotoda kifayət qədər yarpaq tapmadıq. Daha yaxından çəkin.', 'Look along the veins for webs, specks or cottony clumps.': 'Damarlar boyunca tor, nöqtə və ya pambığabənzər topalar axtarın.', 'About {n}% of the leaf color is brown, a sign of dry or damaged tissue.': 'Yarpaq rənginin təxminən $1%-i qəhvəyidir, bu qurumuş və ya zədələnmiş toxuma əlamətidir.', 'About {n}% reads as yellow.': 'Təxminən $1%-i sarı görünür.', 'Mostly even green. A good sign.': 'Əsasən bərabər yaşıldır. Yaxşı əlamətdir.',
+  'What it could be': 'Nə ola bilər', 'No clear problem': 'Aydın problem yoxdur', 'Slight signs': 'Zəif əlamətlər', 'Some signs': 'Bəzi əlamətlər', 'Strong signs': 'Güclü əlamətlər', 'Because': 'Səbəb:', 'and': 'və',
+  'If something still looks off to you, go back and tell us what you noticed. Your eye catches things a photo can’t.': 'Yenə də nəsə sizi narahat edirsə, geri qayıdıb nə gördüyünüzü yazın. Gözünüz fotonun göstərmədiyini görür.', 'Your care plan': 'Qulluq planınız', 'Today': 'Bu gün', 'This week': 'Bu həftə', 'This month': 'Bu ay', 'Go deeper with another view': 'Başqa görünüşlə daha dərindən yoxlayın',
+  'GREENERY report, {t}': 'GREENERY hesabatı, $1', 'not scored': 'bal verilməyib', 'What it could be:': 'Nə ola bilər:', 'A guide based on color measurements and answers, not an expert diagnosis.': 'Bu, rəng ölçmələrinə və cavablara əsaslanan məsləhətdir, mütəxəssis diaqnozu deyil.',
+  'the soil feels soggy': 'torpaq çox yaşdır', 'the soil is still damp two weeks after watering': 'suvarmadan iki həftə keçsə də, torpaq hələ nəmdir', '{t} likes its soil to dry out fully': '$1 torpağın tam qurumasını sevir', 'soft stems can mean rot': 'yumşaq gövdə çürümə əlaməti ola bilər', 'you noticed yellow leaves': 'sarı yarpaqlar görmüsünüz', '{n}% of the leaf color reads as yellow': 'yarpaq rənginin $1%-i sarıdır', 'the soil looks dark in your photo': 'fotoda torpaq tünd görünür', 'it droops although the soil is wet': 'torpaq yaş olsa da, bitki solub',
+  'the soil feels dry': 'torpaq qurudur', 'it was last watered two weeks ago or more': 'son suvarmadan iki həftə və ya daha çox keçib', 'it is drooping': 'bitki solub', 'the soil looks pale in your photo': 'fotoda torpaq açıq rəngli görünür', 'leaves can yellow when the soil stays dry': 'torpaq quru qalanda yarpaqlar sarala bilər', 'it stands in a dim corner': 'bitki qaranlıq küncdədir', 'long, bare stems reach for light': 'uzun, çılpaq gövdələr işığa doğru uzanır', 'it gets direct sun': 'birbaşa günəş alır', 'there are marks on the leaves': 'yarpaqlarda ləkələr var', 'you saw bugs, webs or sticky leaves': 'həşərat, tor və ya yapışqan yarpaqlar görmüsünüz', 'you noticed spots': 'ləkələr görmüsünüz', 'the edges are crispy': 'yarpaq kənarları quruyub', '{n}% of the leaf color is brown': 'yarpaq rənginin $1%-i qəhvəyidir',
+  'Too much water': 'Həddindən artıq su', 'Stop watering and empty any water from the saucer.': 'Suvarmanı dayandırın və altlıqdakı suyu boşaldın.', 'Check that the pot has a drainage hole.': 'Dibçəyin altında deşik olduğunu yoxlayın.', 'Push a finger 2 to 3 cm into the soil every other day. Water only when that layer is dry.': 'Günaşırı barmağınızı torpağa 2–3 sm batırın. Yalnız həmin qat quruyanda suvarın.', 'If the soil still smells sour or stays wet, slide the plant out and cut away soft, brown roots.': 'Torpaqdan hələ də turş iy gəlirsə və ya yaş qalırsa, bitkini çıxarıb yumşaq, qəhvəyi kökləri kəsin.', 'Repot into a faster-draining mix if the soil keeps staying wet.': 'Torpaq daim yaş qalırsa, bitkini suyu daha tez buraxan qarışığa köçürün.',
+  'Not enough water': 'Su azlığı', 'Water slowly until it runs out of the bottom, then let it drain.': 'Su altdan çıxana qədər yavaş-yavaş suvarın, sonra süzülməsini gözləyin.', 'Check the soil twice this week. Very dry soil can need a second soak.': 'Bu həftə torpağı iki dəfə yoxlayın. Çox quru torpağa ikinci suvarma lazım ola bilər.', 'Settle into checking the soil on the same day each week.': 'Torpağı hər həftə eyni gün yoxlamağı vərdiş edin.',
+  'Too little light': 'İşıq azlığı', 'Move it closer to a window, out of harsh sun.': 'Pəncərəyə yaxınlaşdırın, amma yandırıcı günəşdən qoruyun.', 'Turn the pot a quarter turn so every side gets light.': 'Hər tərəf işıq alsın deyə dibçəyi dörddəbir dövrə çevirin.', 'Look at the newest leaves: bigger, darker growth means the spot works.': 'Ən təzə yarpaqlara baxın: daha iri və tünddürsə, yer uyğundur.',
+  'Too much direct sun': 'Həddindən artıq birbaşa günəş', 'Move it back from the window or filter the light with a thin curtain.': 'Pəncərədən uzaqlaşdırın və ya işığı nazik pərdə ilə yumşaldın.', 'Watch for new pale or brown patches. Old ones won’t turn green again.': 'Yeni solğun və ya qəhvəyi ləkələrə diqqət edin. Köhnələr yenidən yaşıllaşmayacaq.', 'Trim badly scorched leaves once new ones have grown.': 'Yeni yarpaqlar çıxandan sonra çox yanmış olanları kəsin.',
+  'Pests': 'Zərərvericilər', 'Move it away from your other plants.': 'Bitkini digərlərindən uzaqlaşdırın.', 'Rinse the leaves well, especially underneath.': 'Yarpaqları, xüsusən alt tərəfini yaxşıca yuyun.', 'Wipe the leaves with insecticidal soap and repeat after 5 to 7 days.': 'Yarpaqları insektisid sabunla silin və 5–7 gündən sonra təkrarlayın.', 'Check the undersides weekly until you’ve seen nothing for three weeks.': 'Üç həftə heç nə görməyənə qədər yarpaqların altını hər həftə yoxlayın.',
+  'Leaf spot': 'Yarpaq ləkəliliyi', 'Remove the most marked leaves with clean scissors.': 'Ən çox ləkələnmiş yarpaqları təmiz qayçı ilə kəsin.', 'Water the soil, not the leaves, and give the plant some space for air.': 'Yarpaqları yox, torpağı suvarın və hava üçün bitkinin ətrafında yer saxlayın.', 'If new spots keep appearing, ask a garden center about a suitable treatment.': 'Yeni ləkələr çıxmağa davam edirsə, bağ mərkəzindən uyğun dərman haqqında soruşun.',
+  'Dry air or salt build-up': 'Quru hava və ya duz yığılması', 'Move it away from radiators and air vents.': 'Radiatorlardan və hava çıxışlarından uzaqlaşdırın.', 'Flush the soil once with plenty of plain water and let it drain.': 'Torpağı bir dəfə bol adi su ilə yuyun və süzülməsini gözləyin.', 'Group plants together or use a humidifier when the heating is on.': 'İstilik yananda bitkiləri bir yerə yığın və ya nəmləndirici işlədin.',
+  'Nothing urgent. Enjoy it, and wipe any dust off the leaves.': 'Təcili heç nə yoxdur. Bitkinizdən zövq alın və yarpaqların tozunu silin.', 'Check the soil about every {n} days and water only when it is fully dry.': 'Torpağı təxminən hər $1 gündən bir yoxlayın və yalnız tam quruyanda suvarın.', 'Check the soil about every {n} days and water only when the top layer is dry.': 'Torpağı təxminən hər $1 gündən bir yoxlayın və yalnız üst qat quruyanda suvarın.', 'Scan again from the same spot to see whether the score moves.': 'Balın dəyişib-dəyişmədiyini görmək üçün eyni yerdən yenidən skan edin.',
+
+  // Plants
+  'Monstera Deliciosa': 'Monstera', 'Monstera': 'Monstera', 'Snake Plant': 'Sanseveriya', 'Peace Lily': 'Spatifillum', 'Fiddle Leaf Fig': 'Lirayarpaq fikus', 'Aloe Vera': 'Aloe', 'Pothos': 'Potos', 'Houseplant': 'Ev bitkisi', 'Not named yet': 'Hələ adı yoxdur', 'Potted houseplant': 'Dibçəkdə ev bitkisi',
+  'Very easy': 'Çox asan', 'Easy': 'Asan', 'Challenging': 'Çətin', 'Unknown': 'Naməlum', 'Bright, indirect': 'İşıqlı, birbaşa günəşsiz', 'Low to bright': 'Zəifdən parlağa qədər', 'Medium, indirect': 'Orta, birbaşa günəşsiz', 'Bright, some direct sun': 'İşıqlı, bir az birbaşa günəş', 'Low to bright, indirect': 'Zəifdən parlağa, birbaşa günəşsiz',
+  'Every 1–2 weeks': '1–2 həftədən bir', 'Every 2–3 weeks': '2–3 həftədən bir', 'About once a week': 'Təxminən həftədə bir dəfə', 'Every 7–10 days': '7–10 gündən bir', 'When the top soil is dry': 'Torpağın üstü quruyanda',
+  'Monstera in a white pot held up against a white wall': 'Ağ divarın qarşısında ağ dibçəkdə monstera', 'Tall snake plant in a white pot on a wooden stand': 'Taxta altlıqda ağ dibçəkdə hündür sanseveriya', 'Peace lily with white blooms in front of a sheer curtain': 'Nazik pərdənin önündə ağ çiçəkli spatifillum', 'Young fiddle leaf fig in a white pot': 'Ağ dibçəkdə gənc lirayarpaq fikus', 'Aloe vera in a dark pot on a wooden living room table': 'Qonaq otağında taxta masa üstündə tünd dibçəkdə aloe vera', 'Golden pothos trailing from a hanging shelf': 'Asma rəfdən sallanan qızılı potos',
+
+  // My Plants and library
+  'All your plants, in one place.': 'Bütün bitkiləriniz bir yerdə.', 'Save scans and library plants here, then keep track of their health and their next drink.': 'Skanları və kitabxanadakı bitkiləri burada saxlayın, sağlamlıqlarını və növbəti suvarmanı izləyin.', 'Add by scanning': 'Skan edərək əlavə et', '{n} plant': '$1 bitki', '{n} plants': '$1 bitki', 'Sample': 'Nümunə', 'Scanned': 'Skan edilib', 'Example scan': 'Nümunə skan', 'From library': 'Kitabxanadan', 'Sample, {t}': 'Nümunə, $1', 'Scanned, {t}': 'Skan edilib, $1', 'Example scan, {t}': 'Nümunə skan, $1', 'From library, {t}': 'Kitabxanadan, $1',
+  'Not set yet': 'Hələ qeyd yoxdur', 'Check soil today': 'Torpağı bu gün yoxlayın', 'Tomorrow': 'Sabah', 'In {n} days': '$1 gün sonra', 'check soil today': 'bu gün', 'tomorrow': 'sabah', 'in {n} days': '$1 gün sonra',
+  'Your shelf is empty': 'Rəfiniz boşdur', 'Scan a plant or save one from the library and it will show up here.': 'Bitki skan edin və ya kitabxanadan birini saxlayın, burada görünəcək.', 'Browse the library': 'Kitabxanaya baxın', 'Remove {t} from My Plants': 'Bitkilərimdən sil: $1', 'Save {t} to My Plants': 'Bitkilərimə əlavə et: $1', 'Save': 'Saxla', 'Explore': 'Ətraflı', 'Explore {t}': 'Ətraflı: $1',
+  'Health score over {n} weeks: {}': '$1 həftəlik sağlamlıq balı: $2', 'Health score over {n} scans: {}': '$1 skan üzrə sağlamlıq balı: $2', 'First scan saved': 'İlk skan saxlanıldı', 'No scans yet': 'Hələ skan yoxdur', 'Scan again later to start a trend.': 'Dəyişimi görmək üçün sonra yenidən skan edin.', 'Scan this plant to get its first score.': 'İlk balını almaq üçün bu bitkini skan edin.',
+  'Next watering': 'Növbəti suvarma', 'Light': 'İşıq', 'Water': 'Su', 'Difficulty': 'Çətinlik', 'Mark as watered': 'Suvarıldı kimi qeyd et', 'Watered': 'Suvarıldı', 'Watered. Next check {t}': 'Suvarıldı. Növbəti yoxlama: $1', '{n} weeks ago': '$1 həftə əvvəl', 'Last week': 'Keçən həftə', 'First scan': 'İlk skan', 'Latest scan': 'Son skan', 'Scan {n} of {n}: {n}': 'Skan $1 / $2: $3', 'This week: {n}': 'Bu həftə: $1', 'Last week: {n}': 'Keçən həftə: $1', '{n} weeks ago: {n}': '$1 həftə əvvəl: $2',
+  '{t} added to My Plants': 'Bitkilərimə əlavə edildi: $1', '{t} removed from My Plants': 'Bitkilərimdən silindi: $1', 'Scan added to your {t}': 'Skan əlavə edildi: $1', 'Added for now, but this browser’s storage is full or blocked.': 'Hələlik əlavə edildi, amma brauzerin yaddaşı dolu və ya bağlıdır.',
+  'Plants marked “Sample” come with made-up history. Your collection is stored only in this browser.': '“Nümunə” yazılan bitkilərin tarixçəsi uydurmadır. Kolleksiyanız yalnız bu brauzerdə saxlanılır.', 'Plants marked “Sample” come with made-up history. Your collection is stored only in this browser until you log in.': '“Nümunə” yazılan bitkilərin tarixçəsi uydurmadır. Daxil olana qədər kolleksiyanız yalnız bu brauzerdə saxlanılır.', 'Saved to {}’s account in this browser.': 'Bu brauzerdəki hesabda saxlanılıb: $1.', 'Saved to {}’s account. Log in on any device to see it.': 'Hesabda saxlanılıb: $1. İstənilən cihazdan daxil olub baxa bilərsiniz.', 'Saved on this device. It will reach your account when the connection is back.': 'Bu cihazda saxlanılıb. Bağlantı bərpa olunanda hesabınıza ötürüləcək.', 'Saving to your account…': 'Hesabınıza yazılır…',
+  'Get to know your greens.': 'Yaşıl dostlarınızı tanıyın.',
+
+  // Features
+  'Everything your plants need to thrive.': 'Bitkilərinizin yaxşı böyüməsi üçün hər şey.', 'AI Plant Identification': 'Sİ ilə bitki tanıma', 'Identify plant species using photographs.': 'Bitki növlərini fotolar vasitəsilə tanıyın.', 'Disease Detection': 'Xəstəlik aşkarlama', 'Discover potential diseases, pests, and visible plant damage.': 'Mümkün xəstəlikləri, zərərvericiləri və gözlə görünən zədələri aşkar edin.', 'Dry edges': 'Quru kənarlar', 'Smart Care Recommendations': 'Ağıllı qulluq tövsiyələri', 'Receive personalized watering, lighting, and care suggestions.': 'Suvarma, işıqlandırma və qulluq üzrə fərdi təkliflər alın.', 'Turn the pot so both sides get sun.': 'Hər iki tərəf işıq alsın deyə dibçəyi çevirin.', 'Plant Health Tracking': 'Bitki sağlamlığının izlənməsi', 'Monitor your plants and compare their condition over time.': 'Bitkilərinizi izləyin və vəziyyətlərini zamanla müqayisə edin.', 'Example chart: a health score rising from 61 to 90 over eight weeks': 'Nümunə qrafik: sağlamlıq balı səkkiz həftədə 61-dən 90-a qalxır', 'Week {n}': '$1-ci həftə', 'Example data': 'Nümunə məlumat',
+  'Every great garden starts with a little care.': 'Hər gözəl bağ bir az qayğı ilə başlayır.', 'Give your plants the attention they deserve. Start understanding them today.': 'Bitkilərinizə layiq olduqları diqqəti göstərin. Onları bu gündən anlamağa başlayın.', 'Start Your First Scan': 'İlk skanınıza başlayın',
+
+  // Footer and small dialogs
+  'Give your plants the care they deserve. Identify them, understand their health and help them grow.': 'Bitkilərinizə layiq olduqları qayğını göstərin. Onları tanıyın, sağlamlıqlarını anlayın və böyümələrinə kömək edin.', 'Product': 'Məhsul', 'Company': 'Şirkət', 'About': 'Haqqımızda', 'Contact': 'Əlaqə', 'Photography from Unsplash': 'Fotolar: Unsplash',
+  'About GREENERY': 'GREENERY haqqında', 'GREENERY helps people understand the plants they live with: what they are, how they are doing and what they need next. Scans measure the colors in your photos and combine them with your answers, so treat them as a guide rather than an expert diagnosis.': 'GREENERY insanlara evlərindəki bitkiləri anlamağa kömək edir: hansı bitkidir, vəziyyəti necədir və nəyə ehtiyacı var. Skanlar fotolarınızdakı rəngləri ölçür və cavablarınızla birləşdirir, ona görə onları mütəxəssis diaqnozu yox, məsləhət kimi qəbul edin.', 'Try the scanner': 'Skaneri sınayın', 'Say hello': 'Bizə yazın', 'Questions, ideas or a plant you are worried about? Write to us at hello@greenery.example.': 'Sualınız, ideyanız və ya sizi narahat edən bitkiniz var? hello@greenery.example ünvanına yazın.', 'Send an email': 'E-poçt göndərin',
+
+  // Feature windows
+  'Scans combine color measurements with your answers. A helpful guide, not a diagnosis.': 'Skanlar rəng ölçmələrini cavablarınızla birləşdirir. Bu, faydalı məsləhətdir, diaqnoz deyil.', 'Up next': 'Növbəti',
+  'A plant’s name unlocks everything else: how much to water, where to put it and what can go wrong. Leaves carry most of the clues. Press a point on the photo to see what they give away.': 'Bitkinin adını bilmək hər şeyin açarıdır: nə qədər suvarmaq, hara qoymaq və nə problem ola bilər. İpuclarının çoxu yarpaqlardadır. Nə dediklərini görmək üçün fotodakı nöqtəyə basın.', 'Scan a plant': 'Bitki skan edin', 'Splits and holes': 'Kəsiklər və dəliklər', 'Deep cuts and gaps that appear as leaves mature are the classic sign of a monstera.': 'Yarpaq böyüdükcə yaranan dərin kəsiklər və boşluqlar monsteranın klassik əlamətidir.', 'Outline and midrib': 'Kontur və orta damar', 'A broad heart shape with one strong central vein narrows the search quickly.': 'Enli ürək forması və bir güclü mərkəzi damar axtarışı tez daraldır.', 'New growth': 'Yeni yarpaqlar', 'Young leaves are paler and softer, so it helps to compare them with older ones.': 'Gənc yarpaqlar daha açıq rəngli və yumşaq olur, ona görə onları köhnələrlə müqayisə etmək faydalıdır.', 'Large split monstera leaves with one pale young leaf': 'İri kəsikli monstera yarpaqları və bir açıq rəngli gənc yarpaq',
+  'Six plants and what gives them away': 'Altı bitki və onları tanıdan əlamətlər', 'Large leaves with deep splits and holes.': 'Dərin kəsikli və dəlikli iri yarpaqlar.', 'Stiff, upright blades with darker bands.': 'Tünd zolaqlı, sərt və dik yarpaqlar.', 'Glossy leaves and a white hood around each flower.': 'Parlaq yarpaqlar və hər çiçəyin ətrafında ağ örtük.', 'Wide, violin-shaped leaves with pale veins.': 'Açıq rəngli damarlı, enli, skripkaya bənzər yarpaqlar.', 'Thick, fleshy leaves with small teeth along the edge.': 'Kənarları xırda dişli, qalın və ətli yarpaqlar.', 'Trailing stems and heart-shaped leaves, often marbled.': 'Sallanan gövdələr və çox vaxt mərmər naxışlı, ürəkşəkilli yarpaqlar.',
+  'Take a photo that’s easy to read': 'Asan oxunan foto çəkin', 'Use daylight': 'Gün işığından istifadə edin', 'Stand near a window and switch the flash off, so colors stay true.': 'Rənglər dəqiq olsun deyə pəncərənin yanında dayanın və fləşi söndürün.', 'Fill the frame': 'Kadrı doldurun', 'Show one or two whole leaves, not the entire room.': 'Bütün otağı yox, bir-iki bütöv yarpağı göstərin.', 'Hold it steady': 'Sabit tutun', 'Tap the leaf to focus. Sharp veins and edges help most.': 'Fokus üçün yarpağa toxunun. Ən çox aydın damarlar və kənarlar kömək edir.',
+  'Plants show stress on their leaves long before they give up. Learn where to look, what the marks often mean and what to try first.': 'Bitkilər məhv olmazdan çox əvvəl stresi yarpaqlarında göstərir. Hara baxmağı, ləkələrin nə demək olduğunu və əvvəlcə nə etməyi öyrənin.', 'Check a plant': 'Bitkini yoxlayın', 'Dry brown patches': 'Quru qəhvəyi ləkələr', 'Dead tissue that won’t turn green again. What matters is whether the patch keeps growing.': 'Bu, yenidən yaşıllaşmayan ölü toxumadır. Əsas məsələ ləkənin böyüyüb-böyüməməsidir.', 'Crisp edges': 'Xırtıldayan kənarlar', 'Often dry air, missed waterings or a build-up of fertilizer salts.': 'Çox vaxt səbəb quru hava, unudulmuş suvarma və ya gübrə duzlarının yığılmasıdır.', 'Healthy tissue': 'Sağlam toxuma', 'Still green and firm, so this leaf is still feeding the plant. No need to cut it off yet.': 'Hələ yaşıl və möhkəmdir, deməli, bu yarpaq bitkini qidalandırır. Hələlik kəsməyə ehtiyac yoxdur.', 'Monstera leaf with dry, brown edges': 'Kənarları quru və qəhvəyi olan monstera yarpağı',
+  'What the signs can mean': 'Əlamətlər nə demək ola bilər', 'Several problems look alike, so treat these as a starting point and check the soil and the undersides of leaves too.': 'Bir neçə problem bir-birinə bənzəyir, ona görə bunları başlanğıc nöqtəsi sayın, torpağı və yarpaqların altını da yoxlayın.', 'Often means': 'Çox vaxt səbəbi', 'Try first': 'Əvvəlcə sınayın',
+  'Yellow lower leaves': 'Alt yarpaqların saralması', 'Overwatering, if the soil is still wet': 'Torpaq hələ yaşdırsa, həddindən artıq suvarma', 'Let the top soil dry and make sure the pot drains.': 'Torpağın üstünü qurumağa qoyun və dibçəyin suyu buraxdığına əmin olun.', 'Brown, crisp edges': 'Qəhvəyi, quru kənarlar', 'Dry air, thirst or fertilizer salts': 'Quru hava, susuzluq və ya gübrə duzları', 'Water evenly and flush the soil with plain water.': 'Bərabər suvarın və torpağı adi su ilə yuyun.', 'Pale speckles and fine webs': 'Solğun nöqtələr və nazik tor', 'Spider mites': 'Hörümçək gənələri', 'Keep it apart from other plants and rinse the leaves well.': 'Digər bitkilərdən ayırın və yarpaqları yaxşıca yuyun.', 'White, cottony clumps': 'Ağ, pambığabənzər topalar', 'Mealybugs': 'Unlu yastıcalar', 'Dab them with a cotton bud dipped in rubbing alcohol.': 'Spirtə batırılmış pambıq çubuqla silin.', 'Spots with a yellow ring': 'Sarı halqalı ləkələr', 'Fungal or bacterial leaf spot': 'Göbələk və ya bakteriya mənşəli yarpaq ləkəliliyi', 'Remove marked leaves and keep the others dry.': 'Ləkəli yarpaqları çıxarın, qalanlarını quru saxlayın.',
+  'Compare with a healthy leaf': 'Sağlam yarpaqla müqayisə edin', 'Healthy green monstera leaves': 'Sağlam yaşıl monstera yarpaqları', 'Healthy.': 'Sağlam.', 'Even color, clean edges and natural splits.': 'Bərabər rəng, təmiz kənarlar və təbii kəsiklər.', 'Monstera leaf with brown, dry patches': 'Qəhvəyi, quru ləkəli monstera yarpağı', 'Stressed.': 'Stresdə.', 'Faded color with brown patches starting at the edge.': 'Solğun rəng və kənardan başlayan qəhvəyi ləkələr.',
+  'A snake plant and a peace lily can share a shelf and still want very different things. Good advice starts with the plant in front of you, then adjusts to its light, its soil and the season.': 'Sanseveriya ilə spatifillum eyni rəfdə dura bilər, amma tamam fərqli şeylər istəyirlər. Yaxşı məsləhət qarşınızdakı bitkidən başlayır, sonra işığa, torpağa və fəslə uyğunlaşır.', 'Tall fiddle leaf fig in a bright living room': 'İşıqlı qonaq otağında hündür lirayarpaq fikus', 'Pick a plant, see its rhythm': 'Bitki seçin, ritminə baxın', 'Choose a plant': 'Bitki seçin', 'What changes the plan': 'Planı nə dəyişir', 'More light means faster growth and thirstier soil. A plant in a dim corner needs water less often.': 'Çox işıq daha sürətli böyümə və daha tez quruyan torpaq deməkdir. Qaranlıq küncdəki bitkiyə su daha az lazımdır.', 'Push a finger 2 to 3 cm into the soil. What you feel there beats any schedule.': 'Barmağınızı torpağa 2–3 sm batırın. Orada hiss etdiyiniz istənilən cədvəldən dəqiqdir.', 'Season': 'Fəsil', 'Most houseplants slow down in winter. Water less and hold the fertilizer until spring.': 'Əksər ev bitkiləri qışda böyüməni yavaşladır. Az suvarın və yaza qədər gübrə verməyin.', 'Living with pets? All six of these plants can make cats and dogs ill if chewed, so keep them out of reach.': 'Ev heyvanınız var? Bu altı bitkinin hamısı çeynənərsə pişik və itləri xəstələndirə bilər, ona görə əlçatmaz yerdə saxlayın.', 'Soil checks over three weeks, about every {n} days': 'Üç həftəlik torpaq yoxlaması, təxminən hər $1 gündən bir', 'Day 21': '21-ci gün',
+  'One look tells you how a plant is doing today. Several weeks of scores tell you whether your care is working, and they catch a slow decline before it’s obvious.': 'Bir baxış bitkinin bu günkü vəziyyətini göstərir. Bir neçə həftəlik ballar isə qulluğunuzun işə yarayıb-yaramadığını göstərir və yavaş pisləşməni gözə çarpmadan əvvəl üzə çıxarır.', 'Open My Plants': 'Bitkilərimi aç', 'Young monstera in a cream pot': 'Krem rəngli dibçəkdə gənc monstera', 'Example score: 92 / 100': 'Nümunə bal: 92 / 100', 'Three plants, eight weeks': 'Üç bitki, səkkiz həftə', 'Example data. Move across the chart to read each week.': 'Nümunə məlumat. Hər həftəni görmək üçün qrafik boyunca hərəkət edin.', 'Choose an example plant': 'Nümunə bitki seçin', 'Example health score for {t} over {n} weeks: {}': '$1 üçün $2 həftəlik nümunə sağlamlıq balı: $3', 'How to read the score': 'Balı necə oxumalı', 'Below 60': '60-dan aşağı', 'Struggling. Check roots, soil and pests soon.': 'Çətinlik çəkir. Kökləri, torpağı və zərərvericiləri tezliklə yoxlayın.', '60 to 84': '60–84', 'Needs a little attention. Change one thing at a time.': 'Bir az diqqət istəyir. Hər dəfə yalnız bir şeyi dəyişin.', '85 and up': '85 və yuxarı', 'Looking healthy. Keep going.': 'Sağlam görünür. Belə davam edin.', 'Make every score comparable': 'Balları müqayisə edilə bilən edin', 'Same spot': 'Eyni yer', 'Photograph the plant from the same side and distance each time.': 'Bitkini hər dəfə eyni tərəfdən və eyni məsafədən çəkin.', 'Same light': 'Eyni işıq', 'Morning light one week and a lamp the next can look like a color change.': 'Bir həftə səhər işığı, növbəti həftə lampa rəng dəyişikliyi kimi görünə bilər.', 'Log your watering': 'Suvarmanı qeyd edin', 'Mark it in My Plants to see when the next check is due.': 'Növbəti yoxlamanın vaxtını görmək üçün “Bitkilərim” bölməsində qeyd edin.',
+  'Up from 74 to 92. The small dips along the way are normal; the direction is what counts.': '74-dən 92-yə qalxıb. Kiçik enişlər normaldır, əsas olan istiqamətdir.', 'Hardly moves, between 89 and 95. A steady line like this means you can leave well alone.': '89 ilə 95 arasında, demək olar dəyişmir. Belə sabit xətt heç nəyi dəyişməyə ehtiyac olmadığını göstərir.', 'Slid to 70 by week five, then recovered to 83. This is the kind of dip that’s easy to miss day to day.': 'Beşinci həftədə 70-ə düşüb, sonra 83-ə qalxıb. Belə enişi gündəlik baxışda gözdən qaçırmaq asandır.',
+
+  // Plant windows
+  'What it likes': 'Nəyi sevir', 'Air': 'Hava', 'Its watering rhythm': 'Suvarma ritmi', '{t}. Check the soil about every {n} days and water only if it’s dry enough.': '$1. Torpağı təxminən hər $2 gündən bir yoxlayın və yalnız kifayət qədər quruyubsa suvarın.', 'Check the soil about every {n} days and water only if it’s dry enough.': 'Torpağı təxminən hər $1 gündən bir yoxlayın və yalnız kifayət qədər quruyubsa suvarın.', 'If something looks off': 'Nəsə qaydasında deyilsə', 'Toxic to cats and dogs if chewed, so keep it out of their reach.': 'Çeynənərsə pişik və itlər üçün zəhərlidir, ona görə əlçatmaz yerdə saxlayın.', 'Native to: {t}': 'Vətəni: $1',
+  'Southern Mexico to Panama': 'Cənubi Meksikadan Panamaya qədər', 'In the rainforest it climbs tree trunks toward the light, and its leaves split as they grow. Give it something to climb at home and it will reward you with bigger, more dramatic leaves.': 'Tropik meşədə ağac gövdələri ilə işığa doğru dırmaşır, yarpaqları isə böyüdükcə kəsiklənir. Evdə ona dırmaşmaq üçün dayaq verin, sizi daha iri və gözəl yarpaqlarla sevindirəcək.', 'A chunky, airy mix that drains fast.': 'Suyu tez buraxan iri hissəli, havalı qarışıq.', 'Likes some humidity, but copes with normal rooms.': 'Bir az rütubət sevir, amma adi otaqda da yaxşı qalır.', 'New leaves without splits': 'Kəsiksiz yeni yarpaqlar', 'A young plant or too little light': 'Gənc bitki və ya işıq azlığı', 'Move it nearer a bright window and be patient.': 'İşıqlı pəncərəyə yaxınlaşdırın və səbirli olun.', 'Soil that stays wet': 'Daim yaş qalan torpaq', 'Let the top few centimeters dry before watering.': 'Suvarmazdan əvvəl üstdən bir neçə santimetrin qurumasını gözləyin.', 'Dry air or uneven watering': 'Quru hava və ya qeyri-bərabər suvarma', 'Water evenly and keep it away from radiators.': 'Bərabər suvarın və radiatorlardan uzaq saxlayın.',
+  'Tropical West Africa': 'Tropik Qərbi Afrika', 'It stores water in its thick leaves, so it shrugs off a missed watering or a long holiday. Too much care is the only thing that really troubles it.': 'Suyu qalın yarpaqlarında saxlayır, ona görə unudulmuş suvarma və ya uzun tətil ona problem yaratmır. Onu həqiqətən narahat edən yeganə şey həddindən artıq qayğıdır.', 'A gritty cactus or succulent mix.': 'Kaktus və ya sukkulent üçün qumlu qarışıq.', 'Happy in dry indoor air.': 'Evin quru havasında özünü yaxşı hiss edir.', 'Soft, mushy base': 'Yumşalmış, əzilən dib', 'Root rot from too much water': 'Çox sudan kök çürüməsi', 'Cut away soft parts and repot in dry, gritty soil.': 'Yumşaq hissələri kəsin və quru, qumlu torpağa köçürün.', 'Wrinkled leaves': 'Qırışmış yarpaqlar', 'Thirst': 'Susuzluq', 'Water deeply once, then let the soil dry out fully.': 'Bir dəfə bol suvarın, sonra torpağın tam qurumasını gözləyin.', 'Leaves flopping over': 'Yana yıxılan yarpaqlar', 'Low light or wet soil': 'Zəif işıq və ya yaş torpaq', 'Give it more light and check the roots.': 'Daha çox işıq verin və kökləri yoxlayın.',
+  'Colombia and Venezuela': 'Kolumbiya və Venesuela', 'A forest-floor plant that is used to shade and steady moisture. It droops dramatically when thirsty, then usually stands back up within hours of a drink.': 'Kölgəyə və daimi nəmliyə öyrəşmiş meşə bitkisidir. Susayanda tamam sallanır, suvarandan sonra isə adətən bir neçə saata dikəlir.', 'A rich mix that holds a little moisture.': 'Bir az nəm saxlayan qidalı qarışıq.', 'Enjoys humidity, so bathrooms with a window suit it.': 'Rütubəti sevir, ona görə pəncərəli hamam otağı ona uyğundur.', 'Whole plant drooping': 'Bütün bitkinin sallanması', 'Thirst, if the soil is dry': 'Torpaq qurudursa, susuzluq', 'Water well and let the extra drain away.': 'Yaxşı suvarın və artıq suyun süzülməsini gözləyin.', 'Brown leaf tips': 'Qəhvəyi yarpaq ucları', 'Dry air or minerals in tap water': 'Quru hava və ya kran suyundakı minerallar', 'Try rainwater or filtered water.': 'Yağış suyu və ya süzülmüş su sınayın.', 'No flowers': 'Çiçək açmaması', 'Move it closer to a window, out of direct sun.': 'Pəncərəyə yaxınlaşdırın, birbaşa günəşdən qoruyun.',
+  'Western and Central Africa': 'Qərbi və Mərkəzi Afrika', 'A rainforest tree with big, violin-shaped leaves and strong opinions. Find it a bright spot, keep your routine steady and avoid moving it around.': 'Skripkaya bənzər iri yarpaqları olan, bir az şıltaq tropik meşə ağacı. Ona işıqlı yer tapın, qulluq rejimini sabit saxlayın və yerini tez-tez dəyişməyin.', 'A well-draining mix in a pot with holes.': 'Altı deşikli dibçəkdə suyu yaxşı buraxan qarışıq.', 'Dislikes drafts and sudden changes.': 'Yelçəkəni və qəfil dəyişiklikləri sevmir.', 'Dropping leaves': 'Yarpaq tökülməsi', 'A recent move, draft or cold': 'Yer dəyişikliyi, yelçəkən və ya soyuq', 'Pick one bright spot and leave it there.': 'Bir işıqlı yer seçin və orada saxlayın.', 'Dark brown patches': 'Tünd qəhvəyi ləkələr', 'Roots sitting in wet soil': 'Köklərin yaş torpaqda qalması', 'Let the top soil dry and check the drainage.': 'Torpağın üstünü qurumağa qoyun və drenajı yoxlayın.', 'Leaning to one side': 'Bir tərəfə əyilmə', 'Reaching for the light': 'İşığa doğru uzanma', 'Turn the pot a little each time you water.': 'Hər suvaranda dibçəyi bir az çevirin.',
+  'The Arabian Peninsula': 'Ərəbistan yarımadası', 'A desert succulent that keeps its water in plump, gel-filled leaves. Give it plenty of light and a proper dry spell between drinks.': 'Suyunu gel dolu ətli yarpaqlarında saxlayan səhra sukkulenti. Ona bol işıq verin və suvarmalar arasında torpağı yaxşıca qurudun.', 'A sandy cactus mix and a pot that drains.': 'Qumlu kaktus qarışığı və suyu buraxan dibçək.', 'Dry air is no problem at all.': 'Quru hava onun üçün heç problem deyil.', 'Soft, brown leaves': 'Yumşaq, qəhvəyi yarpaqlar', 'Stop watering and let the soil dry completely.': 'Suvarmanı dayandırın və torpağın tam qurumasını gözləyin.', 'Thin, curled leaves': 'Nazik, bükülmüş yarpaqlar', 'Water deeply, then wait until the soil is dry again.': 'Bol suvarın, sonra torpaq yenidən quruyana qədər gözləyin.', 'Red or brown tint': 'Qırmızımtıl və ya qəhvəyi çalar', 'Sudden strong sun': 'Qəfil güclü günəş', 'Move it back a little and build up the sun slowly.': 'Bir az geri çəkin və günəşə tədricən öyrəşdirin.',
+  'Mo’orea, French Polynesia': 'Moorea, Fransa Polineziyası', 'One of the most forgiving houseplants there is. It trails from shelves, climbs if you let it, and grows new plants from cuttings in a glass of water.': 'Ən dözümlü ev bitkilərindən biri. Rəflərdən sallanır, imkan versəniz dırmaşır və bir stəkan suda qələmdən yeni bitki verir.', 'Any well-draining houseplant mix.': 'Suyu yaxşı buraxan istənilən ev bitkisi qarışığı.', 'Adapts to most rooms.': 'Əksər otaqlara uyğunlaşır.', 'Marbling fading to green': 'Mərmər naxışın yaşıllaşması', 'Move it somewhere brighter, out of direct sun.': 'Daha işıqlı yerə qoyun, birbaşa günəşdən qoruyun.', 'Low light and no trimming': 'Zəif işıq və budanmama', 'Trim just above a leaf and it will branch out.': 'Yarpağın düz üstündən kəsin, yeni budaqlar verəcək.', 'Wait until the top soil is dry before watering.': 'Suvarmazdan əvvəl torpağın üstünün qurumasını gözləyin.',
+
+  // Accounts
+  'Name': 'Ad', 'Email': 'E-poçt', 'Password': 'Parol', 'Show': 'Göstər', 'Hide': 'Gizlət', 'Show password': 'Parolu göstər', 'At least 8 characters.': 'Ən azı 8 simvol.', 'Forgot your password?': 'Parolu unutmusunuz?', 'Prototype accounts live only in this browser and passwords can’t be reset. Don’t reuse a real password.': 'Prototip hesablar yalnız bu brauzerdə saxlanılır və parolu bərpa etmək olmur. Həqiqi parolunuzu burada istifadə etməyin.', 'Your plants and photos are saved to your account, so you can log in on any device.': 'Bitkiləriniz və fotolarınız hesabınızda saxlanılır, istənilən cihazdan daxil ola bilərsiniz.',
+  'Welcome back': 'Yenidən xoş gəldiniz', 'Log in to see your plants and photos.': 'Bitkilərinizi və fotolarınızı görmək üçün daxil olun.', 'New to GREENERY?': 'GREENERY-də yenisiniz?', 'Create your account': 'Hesab yaradın', 'A home for your plants and every photo you scan.': 'Bitkiləriniz və skan etdiyiniz hər foto üçün bir yer.', 'Already have an account?': 'Artıq hesabınız var?', 'Reset your password': 'Parolu bərpa edin', 'Enter your email and we’ll send you a link to choose a new one.': 'E-poçtunuzu yazın, yeni parol seçmək üçün sizə keçid göndərək.', 'Send the link': 'Keçidi göndər', 'Remembered it?': 'Yadınıza düşdü?', 'Choose a new password': 'Yeni parol seçin', 'Then you can use it on all your devices.': 'Sonra onu bütün cihazlarınızda istifadə edə bilərsiniz.', 'Save password': 'Parolu saxla', 'Use the same email as before and the plants saved in this browser come with you.': 'Əvvəlki e-poçtunuzu istifadə edin, bu brauzerdə saxlanılan bitkilər də sizinlə gələcək.',
+  'Please enter your name.': 'Adınızı yazın.', 'Please enter a valid email address.': 'Düzgün e-poçt ünvanı yazın.', 'Please enter your password.': 'Parolunuzu yazın.', 'Please use at least 8 characters for your password.': 'Parol ən azı 8 simvol olmalıdır.', 'This browser can’t protect passwords on this address. Open the page over https or from your computer.': 'Brauzer bu ünvanda parolları qoruya bilmir. Səhifəni https ilə və ya kompüterinizdən açın.', 'That email already has an account. Log in instead.': 'Bu e-poçtla artıq hesab var. Daxil olun.', 'This browser’s storage is full or blocked, so the account could not be saved.': 'Brauzerin yaddaşı dolu və ya bağlıdır, hesab saxlanılmadı.', 'That email and password don’t match. Please try again.': 'E-poçt və ya parol yanlışdır. Yenidən cəhd edin.', 'Something went wrong. Please try again.': 'Xəta baş verdi. Yenidən cəhd edin.',
+  'Welcome back, {}': 'Yenidən xoş gəldiniz, $1', 'Welcome, {}': 'Xoş gəldiniz, $1', 'You are logged out': 'Hesabdan çıxdınız', 'Please log in again': 'Yenidən daxil olun', 'Logged out. Unsaved changes wait here until you log in again.': 'Hesabdan çıxdınız. Göndərilməmiş dəyişikliklər yenidən daxil olana qədər burada qalacaq.', 'Your account was deleted': 'Hesabınız silindi',
+  'Please confirm your email first. The link is in your inbox.': 'Əvvəlcə e-poçtunuzu təsdiqləyin. Keçid poçt qutunuzdadır.', 'Please choose a longer or less common password.': 'Daha uzun və ya daha az yayılmış parol seçin.', 'That is already your password. Please choose a new one.': 'Bu, onsuz da sizin parolunuzdur. Yenisini seçin.', 'Please use a different email address.': 'Başqa e-poçt ünvanı yazın.', 'New accounts are closed at the moment.': 'Hazırda yeni qeydiyyat bağlıdır.', 'Too many emails were sent. Please wait a while and try again.': 'Çox sayda məktub göndərilib. Bir az gözləyib yenidən cəhd edin.', 'Too many tries. Please wait a minute and try again.': 'Çox sayda cəhd edildi. Bir dəqiqə gözləyib yenidən cəhd edin.', 'We couldn’t reach your account. Check your connection and try again.': 'Hesabınıza qoşula bilmədik. Bağlantını yoxlayıb yenidən cəhd edin.', 'If that email has an account, a link is on its way.': 'Bu e-poçtla hesab varsa, keçid göndərildi.', 'Your new password is saved': 'Yeni parolunuz saxlanıldı', 'Almost there. Open the link we emailed you, then log in. Already had an account? Just log in.': 'Az qaldı. E-poçtunuza göndərdiyimiz keçidi açın, sonra daxil olun. Artıq hesabınız var idi? Sadəcə daxil olun.',
+  'This browser’s storage is full. Remove some uploads to keep new ones.': 'Brauzerin yaddaşı doludur. Yenilərini saxlamaq üçün bəzi yükləmələri silin.',
+
+  // Profile
+  'Location': 'Yer', 'Plant experience': 'Bitki təcrübəsi', 'Light at home': 'Evdəki işıq', 'Member since': 'Üzvlük tarixi', 'Edit profile': 'Profili redaktə et', 'Log out': 'Çıxış', 'Plants': 'Bitkilər', 'Uploaded photos': 'Yüklənmiş fotolar', 'Average health': 'Orta sağlamlıq', 'Need water today': 'Bu gün su istəyən', 'Your uploads': 'Yükləmələriniz', 'New scan': 'Yeni skan', 'Your photo {}': 'Fotonuz $1', 'Photo': 'Foto', 'Example result': 'Nümunə nəticə', 'Remove {}': 'Sil: $1', 'Plant': 'Bitki', '{t}, {n}/100': '$1, $2/100', 'No photos yet': 'Hələ foto yoxdur', 'Photos you upload and analyze are kept here. Our sample photos aren’t added.': 'Yükləyib analiz etdiyiniz fotolar burada saxlanılır. Bizim nümunə fotolar əlavə edilmir.', 'Your plants': 'Bitkiləriniz', 'Health': 'Sağlamlıq', 'No scan': 'Skan yoxdur', 'Mark {t} as watered': 'Suvarıldı kimi qeyd et: $1', 'Mark watered': 'Suvardım', 'No plants yet': 'Hələ bitki yoxdur', 'Save a scan result or pick a plant from the library to start your collection.': 'Kolleksiyaya başlamaq üçün skan nəticəsini saxlayın və ya kitabxanadan bitki seçin.', 'Photo removed from your profile': 'Foto profilinizdən silindi',
+  'Choose photo': 'Foto seç', 'Choose a profile photo': 'Profil fotosu seçin', 'Not set': 'Seçilməyib', 'Mostly bright': 'Əsasən işıqlı', 'Medium': 'Orta', 'Mostly shady': 'Əsasən kölgəli', 'Just starting out': 'Yeni başlayıram', 'Getting confident': 'Təcrübə qazanıram', 'Seasoned plant parent': 'Təcrübəli bitkisevər', 'About you': 'Haqqınızda', 'Delete account': 'Hesabı sil', 'Delete account and all photos for good?': 'Hesab və bütün fotolar həmişəlik silinsin?', 'Save changes': 'Yadda saxla', 'Please choose a JPG, PNG or WEBP photo.': 'JPG, PNG və ya WEBP foto seçin.', 'That photo is over 15 MB. Please choose a smaller one.': 'Bu foto 15 MB-dan böyükdür. Daha kiçiyini seçin.', 'That image could not be opened. Please try a different photo.': 'Bu şəkil açılmadı. Başqa foto sınayın.', 'This browser’s storage is full, so the changes could not be saved.': 'Brauzerin yaddaşı doludur, dəyişikliklər saxlanılmadı.', 'Profile updated': 'Profil yeniləndi', 'Your account could not be deleted. Check your connection and try again.': 'Hesabınız silinmədi. Bağlantını yoxlayıb yenidən cəhd edin.',
+
+  // Marketplace
+  'Marketplace': 'Marketpleys', 'Find your next plant.': 'Növbəti bitkinizi tapın.', 'Order from shops near you or from growers around the world. Choose where you live to see who delivers.': 'Yaxınlıqdakı mağazalardan və ya dünyanın hər yerindəki yetişdiricilərdən sifariş edin. Kimin çatdırdığını görmək üçün yaşadığınız yeri seçin.',
+  'Deliver to': 'Çatdırılma yeri', 'Use my location': 'Yerimi təyin et', 'Sort by': 'Sıralama', 'Nearest first': 'Əvvəlcə yaxınlar', 'Lowest price': 'Ən ucuz', 'Fastest delivery': 'Ən sürətli çatdırılma', 'All plants': 'Bütün bitkilər', 'Which stores': 'Hansı mağazalar', 'All stores': 'Hamısı', 'Local': 'Yerli', 'Global': 'Qlobal',
+  'Preview: the stores, prices and delivery times are examples. Orders are not sent to anyone and nothing is charged.': 'Sınaq versiyası: mağazalar, qiymətlər və çatdırılma müddətləri nümunədir. Sifarişlər heç kimə göndərilmir və pul tutulmur.',
+  'From stores near you': 'Yaxınlıqdakı mağazalardan', 'From around the world': 'Dünyanın hər yerindən', '1 store delivers here': 'Bura 1 mağaza çatdırır', '{n} stores deliver here': 'Bura $1 mağaza çatdırır', 'Show all {n}': 'Hamısına bax: $1', '{} km away': '$1 km məsafədə', 'Delivery in {n}–{n} days': 'Çatdırılma: $1–$2 gün', 'Small, 12 cm pot': 'Kiçik, 12 sm dibçək', 'Medium, 17 cm pot': 'Orta, 17 sm dibçək', 'Large, 24 cm pot': 'Böyük, 24 sm dibçək', 'Add': 'Əlavə et', 'Add to cart: {t}': 'Səbətə əlavə et: $1', 'No stores for this choice': 'Bu seçimə uyğun mağaza yoxdur', 'Try all stores, another plant or a different city.': 'Bütün mağazaları, başqa bitkini və ya başqa şəhəri sınayın.',
+  'Some plants don’t ship there and were taken out of your cart': 'Bəzi bitkilər ora çatdırılmır və səbətdən çıxarıldı', 'We couldn’t get your location. Please pick a city.': 'Yerinizi təyin edə bilmədik. Şəhər seçin.', 'Nearest city: {t}': 'Ən yaxın şəhər: $1', 'No city on our list is close, so you see worldwide delivery': 'Siyahıda yaxın şəhər yoxdur, ona görə dünya üzrə çatdırılma göstərilir',
+  'Cart': 'Səbət', 'Added to your cart': 'Səbətə əlavə edildi', 'Your cart': 'Səbətiniz', 'Your cart is empty': 'Səbətiniz boşdur', 'Add a plant from the marketplace and it will wait for you here.': 'Marketpleysdən bitki əlavə edin, sizi burada gözləyəcək.', 'Keep looking': 'Baxmağa davam et', 'Delivery': 'Çatdırılma', 'Total': 'Cəmi', 'One less: {t}': 'Bir ədəd azalt: $1', 'One more: {t}': 'Bir ədəd artır: $1', 'Plants from abroad can need a plant health certificate and may be subject to import tax. Check your country’s rules before a real order.': 'Xaricdən gələn bitkilər üçün fitosanitar sertifikat tələb oluna və idxal rüsumu tutula bilər. Həqiqi sifarişdən əvvəl ölkənizin qaydalarını yoxlayın.', 'Continue to delivery': 'Çatdırılmaya keç', 'Delivery details': 'Çatdırılma məlumatları', 'Street and house number': 'Küçə və ev nömrəsi', 'This is a preview, so there is no payment. Your name and address are not saved or sent.': 'Bu, sınaq versiyasıdır, ödəniş yoxdur. Adınız və ünvanınız saxlanılmır və göndərilmir.', 'Back to cart': 'Səbətə qayıt', 'Place preview order': 'Sınaq sifarişi ver', 'Please enter your street and house number.': 'Küçə və ev nömrənizi yazın.', 'This browser’s storage is full or blocked, so the order could not be saved.': 'Brauzerin yaddaşı dolu və ya bağlıdır, sifariş saxlanılmadı.',
+  'Your preview order is saved': 'Sınaq sifarişiniz saxlanıldı', 'Follow it under Your orders. No store was contacted and nothing was charged.': 'Onu “Sifarişləriniz” bölməsində izləyin. Heç bir mağazaya müraciət edilmədi və pul tutulmadı.', 'See your orders': 'Sifarişlərə bax', 'Your orders': 'Sifarişləriniz', 'Preview orders, kept in this browser.': 'Sınaq sifarişləri, bu brauzerdə saxlanılır.', 'Expected by {t}': 'Gözlənilən tarix: $1', 'Arrived': 'Çatdırılıb', 'Add to My Plants': 'Bitkilərimə əlavə et', 'Cancel order': 'Sifarişi ləğv et', 'Remove': 'Sil', 'Order removed': 'Sifariş silindi', 'Your new plants are in My Plants': 'Yeni bitkiləriniz “Bitkilərim” bölməsindədir', 'Marketplace, {t}': 'Marketpleys, $1',
+  'Baku': 'Bakı', 'Sumqayit': 'Sumqayıt', 'Ganja': 'Gəncə', 'Mingachevir': 'Mingəçevir', 'Shaki': 'Şəki', 'Quba': 'Quba', 'Lankaran': 'Lənkəran', 'Nakhchivan': 'Naxçıvan', 'Istanbul': 'İstanbul', 'Izmir': 'İzmir', 'Munich': 'Münhen', 'Paris': 'Paris', 'Manchester': 'Mançester', 'New York': 'Nyu-York', 'Los Angeles': 'Los-Anceles', 'Dubai': 'Dubay', 'Another place': 'Başqa yer',
+  'Azerbaijan': 'Azərbaycan', 'Georgia': 'Gürcüstan', 'Türkiye': 'Türkiyə', 'Netherlands': 'Niderland', 'Germany': 'Almaniya', 'France': 'Fransa', 'United Kingdom': 'Birləşmiş Krallıq', 'United States': 'ABŞ', 'United Arab Emirates': 'BƏƏ',
+  'Where can I order a new plant?': 'Yeni bitkini haradan sifariş edə bilərəm?', 'In the Marketplace. Choose your city to see stores near you and stores that deliver from abroad.': 'Marketpleysdən. Yaxınlıqdakı və xaricdən çatdıran mağazaları görmək üçün şəhərinizi seçin.', 'It is a preview for now: stores and prices are examples and orders are not sent.': 'Hələlik sınaq versiyasıdır: mağazalar və qiymətlər nümunədir, sifarişlər göndərilmir.', 'Open the Marketplace': 'Marketpleysi aç',
+
+  // App showcase
+  'App concept': 'Tətbiq konsepti', 'Your plants, in your pocket.': 'Bitkiləriniz cibinizdə.', 'A first look at GREENERY as a mobile app. Scan a leaf, check on your plants and never miss a watering.': 'GREENERY mobil tətbiqinə ilk baxış. Yarpağı skan edin, bitkilərinizə nəzər salın və suvarmanı heç vaxt unutmayın.', 'Two phones showing the GREENERY app: a plant scan and the My Plants screen': 'GREENERY tətbiqini göstərən iki telefon: bitki skanı və “Bitkilərim” ekranı', '3 plants are growing well': '3 bitki yaxşı böyüyür', 'Looks healthy': 'Sağlam görünür', 'Water today': 'Bu gün sulayın', 'Water in 6 days': '6 gün sonra sulayın', 'Water in 3 days': '3 gün sonra sulayın',
+
+  // Plant assistant
+  'Plant assistant': 'Bitki köməkçisi', 'Quick answers about your plants and this site': 'Bitkiləriniz və sayt haqqında sürətli cavablar', 'Questions and answers': 'Suallar və cavablar', 'Your question': 'Sualınız', 'Ask about your plant': 'Bitkiniz haqqında soruşun', 'Ask': 'Soruş', 'Ready-made answers from our plant guide, not a live AI model.': 'Hazır cavablar bitki bələdçimizdəndir, canlı Sİ modeli deyil.', 'Hi! Ask me anything about your plants, or pick a question to start.': 'Salam! Bitkiləriniz haqqında sual verin və ya başlamaq üçün hazır sual seçin.', 'Open plant guide': 'Bitki bələdçisini aç', 'Switch to English': 'İngilis dilinə keç', 'Switch to Azerbaijani': 'Azərbaycan dilinə keç',
+  'How often should I water my {t}?': '$1: nə vaxtdan bir suvarmalıyam?', 'How much light does my {t} need?': '$1: nə qədər işıq lazımdır?', 'What soil does my {t} like?': '$1: hansı torpağı sevir?', 'What air does my {t} like?': '$1: hansı havanı sevir?', 'What can go wrong with my {t}?': '$1: hansı problemlər ola bilər?', 'Is my {t} safe for pets?': '$1: ev heyvanları üçün təhlükəsizdirmi?', 'Tell me about my {t}': '$1 haqqında danış', 'Turn the pot a quarter turn now and then so every side gets light.': 'Hər tərəf işıq alsın deyə dibçəyi arabir dörddəbir dövrə çevirin.', 'Always use a pot with a drainage hole.': 'Həmişə altında deşiyi olan dibçək işlədin.', 'No. Toxic to cats and dogs if chewed, so keep it out of their reach.': 'Xeyr. Çeynənərsə pişik və itlər üçün zəhərlidir, ona görə əlçatmaz yerdə saxlayın.', 'If a pet has eaten some, call your vet.': 'Heyvanınız ondan yeyibsə, baytara zəng edin.',
+  'How often should I water my plants?': 'Bitkilərimi nə vaxtdan bir suvarmalıyam?', 'Go by the soil, not the calendar. Push a finger 2 to 3 cm into the soil: if it feels dry there, water.': 'Təqvimə yox, torpağa baxın. Barmağınızı torpağa 2–3 sm batırın: orada qurudursa, suvarın.', 'Most houseplants need this every 1 to 2 weeks. Snake plants and aloes can wait 2 to 3 weeks.': 'Əksər ev bitkilərinə bu, 1–2 həftədən bir lazımdır. Sanseveriya və aloe 2–3 həftə gözləyə bilər.',
+  'How do I know if I water too much?': 'Çox suvardığımı necə bilim?', 'Soggy soil, yellow lower leaves and soft stems together usually mean too much water.': 'Çox yaş torpaq, saralmış alt yarpaqlar və yumşaq gövdə birlikdə adətən artıq su deməkdir.',
+  'Why are the leaves turning yellow?': 'Yarpaqlar niyə saralır?', 'It depends on the soil:': 'Bu, torpaqdan asılıdır:', 'The soil is wet': 'Torpaq yaşdır', 'Too much water is the usual reason. Let the top soil dry before you water again.': 'Adətən səbəb artıq sudur. Yenidən suvarmazdan əvvəl torpağın üstünün qurumasını gözləyin.', 'The soil is dry': 'Torpaq qurudur', 'The plant is thirsty. Water it well once.': 'Bitki susayıb. Bir dəfə yaxşıca suvarın.', 'Only one old leaf at the bottom': 'Yalnız altdakı bir köhnə yarpaq', 'That is normal aging. You can remove it.': 'Bu, təbii qocalmadır. Onu qoparmaq olar.',
+  'Why are the leaf tips brown and crispy?': 'Yarpaqların ucları niyə qəhvəyi və qurudur?', 'Crispy brown tips usually come from dry air, uneven watering or a build-up of fertilizer salts.': 'Qəhvəyi quru uclar adətən quru hava, qeyri-bərabər suvarma və ya gübrə duzlarının yığılması ilə bağlıdır.', 'Water evenly, keep the plant away from radiators and flush the soil once with plain water.': 'Bərabər suvarın, bitkini radiatorlardan uzaq saxlayın və torpağı bir dəfə adi su ilə yuyun.', 'Brown parts won’t turn green again. Watch whether the patch keeps growing.': 'Qəhvəyi hissələr yenidən yaşıllaşmayacaq. Ləkənin böyüyüb-böyümədiyini izləyin.',
+  'Why is my plant drooping?': 'Bitkim niyə solur?', 'Feel the soil first.': 'Əvvəlcə torpağı əlinizlə yoxlayın.', 'Water it well. Many plants stand up again within hours.': 'Yaxşıca suvarın. Bir çox bitki bir neçə saata dikəlir.', 'The roots may be struggling. Don’t water, and check that the pot drains.': 'Köklər çətinlik çəkə bilər. Suvarmayın və dibçəyin suyu buraxdığını yoxlayın.', 'It was just moved or repotted': 'Yeri və ya dibçəyi yeni dəyişilib', 'Give it a week or two to settle.': 'Uyğunlaşması üçün bir-iki həftə gözləyin.',
+  'Why is it losing leaves?': 'Niyə yarpaqlarını tökür?', 'A few old leaves now and then are normal, especially in winter.': 'Arabir bir neçə köhnə yarpağın tökülməsi normaldır, xüsusən qışda.', 'Many at once usually follow a sudden change: a move, a cold draft, very dry soil or very wet soil.': 'Birdən çox tökülmə adətən qəfil dəyişiklikdən sonra olur: yer dəyişikliyi, soyuq yelçəkən, çox quru və ya çox yaş torpaq.', 'Pick one bright spot away from drafts and keep the routine steady.': 'Yelçəkəndən uzaq bir işıqlı yer seçin və rejimi sabit saxlayın.',
+  'How do I get rid of bugs?': 'Həşəratlardan necə qurtulum?', 'What are the spots on the leaves?': 'Yarpaqlardakı ləkələr nədir?', 'Dry patches on the sunny side': 'Günəş düşən tərəfdə quru ləkələr', 'Tiny pale dots and fine webs': 'Xırda solğun nöqtələr və nazik tor',
+  'How much light does a plant need?': 'Bitkiyə nə qədər işıq lazımdır?', 'Most houseplants like bright light without direct sun, about a meter from a window.': 'Əksər ev bitkiləri birbaşa günəş olmadan parlaq işığı, pəncərədən təxminən bir metr məsafəni sevir.', 'Long, bare stems mean too little light. Pale, scorched patches mean too much.': 'Uzun, çılpaq gövdələr işığın azlığını, solğun və yanıq ləkələr isə çoxluğunu göstərir.', 'Snake plants and pothos cope best with a dim corner.': 'Qaranlıq küncə ən yaxşı sanseveriya və potos dözür.',
+  'Why does it grow slowly or look leggy?': 'Niyə yavaş böyüyür və ya uzanıb seyrəlir?', 'Long, bare stems are reaching for light. Move it closer to a window, out of harsh sun.': 'Uzun, çılpaq gövdələr işığa doğru uzanır. Pəncərəyə yaxınlaşdırın, yandırıcı günəşdən qoruyun.', 'Slow growth in winter is normal.': 'Qışda yavaş böyümə normaldır.',
+  'When should I repot?': 'Dibçəyi nə vaxt dəyişməliyəm?', 'Every 1 to 2 years, or when roots grow out of the bottom. Spring is the best time.': '1–2 ildən bir və ya köklər altdan çıxanda. Ən yaxşı vaxt yazdır.', 'Choose a pot only 2 to 4 cm wider, with a drainage hole.': 'Cəmi 2–4 sm daha enli, altında deşiyi olan dibçək seçin.', 'Use a loose mix that drains well. Snake plants and aloes like a gritty cactus mix.': 'Suyu yaxşı buraxan yumşaq qarışıq işlədin. Sanseveriya və aloe qumlu kaktus qarışığını sevir.',
+  'Does my plant need fertilizer?': 'Bitkimə gübrə lazımdırmı?', 'From spring to autumn, a half-strength houseplant fertilizer once a month is enough.': 'Yazdan payıza qədər ayda bir dəfə yarı dozada ev bitkisi gübrəsi kifayətdir.', 'Skip it in winter, right after repotting and when the plant is sick.': 'Qışda, dibçəyi dəyişəndən dərhal sonra və bitki xəstə olanda gübrə verməyin.', 'Too much leaves a white crust on the soil and brown leaf tips.': 'Artıq gübrə torpaqda ağ qabıq və qəhvəyi yarpaq ucları yaradır.',
+  'Is the air at home too dry?': 'Evin havası çox qurudurmu?', 'Brown, crisp leaf tips in the heating season are a good clue.': 'İstilik mövsümündə qəhvəyi, quru yarpaq ucları yaxşı ipucudur.', 'Misting feels nice but helps only for a few minutes.': 'Su çiləmək xoş görünsə də, cəmi bir neçə dəqiqə kömək edir.',
+  'What changes in winter?': 'Qışda nə dəyişir?', 'Move them closer to the window, but keep leaves off the cold glass.': 'Onları pəncərəyə yaxınlaşdırın, amma yarpaqlar soyuq şüşəyə dəyməsin.', 'Keep them away from radiators and drafts.': 'Radiatorlardan və yelçəkəndən uzaq saxlayın.',
+  'Can I use tap water?': 'Kran suyu ilə suvarmaq olar?', 'Usually yes. Let it reach room temperature first.': 'Adətən olar. Əvvəlcə suyun otaq temperaturuna çatmasını gözləyin.', 'If a peace lily gets brown tips, try rainwater or filtered water.': 'Spatifillumun ucları qəhvəyi olursa, yağış suyu və ya süzülmüş su sınayın.',
+  'How do I clean the leaves?': 'Yarpaqları necə təmizləyim?', 'Wipe them with a soft, damp cloth every few weeks and support each leaf with your other hand.': 'Bir neçə həftədən bir yumşaq, nəm parça ilə silin və yarpağı o biri əlinizlə altdan tutun.', 'Skip leaf shine products: they can clog the leaves.': 'Yarpaq parladıcılarından istifadə etməyin: onlar yarpağın məsamələrini tıxaya bilər.',
+  'How can I grow a new plant from a cutting?': 'Qələmdən yeni bitkini necə yetişdirim?', 'Pothos is the easiest one to start with. Cut a stem just below a leaf joint.': 'Başlamaq üçün ən asanı potosdur. Gövdəni yarpaq buğumunun düz altından kəsin.', 'Stand it in a glass of water in a bright spot and change the water weekly.': 'İşıqlı yerdə bir stəkan suya qoyun və suyu hər həftə dəyişin.', 'When the roots are about 5 cm long, plant it in soil.': 'Köklər təxminən 5 sm olanda torpağa əkin.',
+  'Which plants are safe for cats and dogs?': 'Pişik və itlər üçün hansı bitkilər təhlükəsizdir?', 'All six plants in our library can make cats and dogs ill if chewed, so keep them out of reach.': 'Kitabxanamızdakı altı bitkinin hamısı çeynənərsə pişik və itləri xəstələndirə bilər, ona görə əlçatmaz yerdə saxlayın.', 'Spider plants, calatheas and parlor palms are safer choices.': 'Xlorofitum, kalatea və hamedoreya palması daha təhlükəsiz seçimdir.',
+  'Which plant is best for a beginner?': 'Yeni başlayan üçün hansı bitki yaxşıdır?', 'Start with a snake plant or a pothos. Both forgive missed waterings and cope with low light.': 'Sanseveriya və ya potosdan başlayın. Hər ikisi unudulmuş suvarmanı bağışlayır və zəif işığa dözür.', 'A fiddle leaf fig is the hardest of the six.': 'Altı bitkidən ən çətini lirayarpaq fikusdur.',
+  'How do I scan my plant?': 'Bitkimi necə skan edim?', 'Open the Plant Scanner and add a photo, or try one of our samples.': 'Bitki skanerini açıb foto əlavə edin və ya nümunələrimizdən birini sınayın.', 'Answer a few questions about soil, water and light. You can skip any of them.': 'Torpaq, su və işıq haqqında bir neçə suala cavab verin. İstənilən sualı keçə bilərsiniz.', 'Use daylight and fill the frame with the leaf that looks worst.': 'Gün işığında çəkin və kadrı ən pis görünən yarpaqla doldurun.',
+  'What does the health score mean?': 'Sağlamlıq balı nə deməkdir?', 'How accurate is a scan?': 'Skan nə dərəcədə dəqiqdir?', 'Scans measure the colors in your photos and combine them with your answers, so treat them as a guide rather than an expert diagnosis.': 'Skanlar fotolarınızdakı rəngləri ölçür və cavablarınızla birləşdirir, ona görə onları mütəxəssis diaqnozu yox, məsləhət kimi qəbul edin.', 'For a valuable or very sick plant, ask a garden center too.': 'Bitki qiymətlidirsə və ya çox xəstədirsə, bağ mərkəzindən də soruşun.',
+  'What happens to my photos?': 'Fotolarıma nə olur?', 'If you sign up, photos you analyze are kept in your profile. You can remove them there at any time.': 'Qeydiyyatdan keçsəniz, analiz etdiyiniz fotolar profilinizdə saxlanılır. Onları istənilən vaxt oradan silə bilərsiniz.', 'Why should I sign up?': 'Niyə qeydiyyatdan keçim?', 'An account keeps your own plants and every photo you analyze in one profile.': 'Hesab öz bitkilərinizi və analiz etdiyiniz hər fotonu bir profildə saxlayır.', 'The scanner and the library work without one.': 'Skaner və kitabxana hesabsız da işləyir.',
+  'Can I change the language?': 'Dili dəyişmək olar?', 'Yes. Use the EN and AZ buttons at the top of the page, or in the menu on a phone.': 'Bəli. Səhifənin yuxarısındakı, telefonda isə menyudakı EN və AZ düymələrindən istifadə edin.', 'Which of my plants need water today?': 'Bu gün hansı bitkilərimi suvarmalıyam?', 'Here is what is due. Feel the soil before you water.': 'Növbəsi çatanlar bunlardır. Suvarmazdan əvvəl torpağı yoxlayın.', 'Nothing is due today. Here is what comes next:': 'Bu gün suvarma yoxdur. Növbəti olanlar:', 'Plants marked “Sample” are examples, not yours.': '“Nümunə” yazılan bitkilər sizin deyil, misal üçündür.',
+  'Hello! What would you like to know?': 'Salam! Nə bilmək istəyirsiniz?', 'You’re welcome. Happy growing!': 'Dəyməz! Bitkiləriniz gözəl böyüsün!', 'I don’t have an answer to that yet. I know about watering, light, soil, leaf problems, pests, the six library plants and this site.': 'Buna hələ cavabım yoxdur. Suvarma, işıq, torpaq, yarpaq problemləri, zərərvericilər, kitabxanadakı altı bitki və bu sayt haqqında məlumatım var.', 'Try other words, or pick one of these:': 'Başqa sözlərlə yazın və ya bunlardan birini seçin:'
+};
+const AZ_MONTHS = { jan: 'yanvar', feb: 'fevral', mar: 'mart', apr: 'aprel', may: 'may', jun: 'iyun', jul: 'iyul', aug: 'avqust', sep: 'sentyabr', oct: 'oktyabr', nov: 'noyabr', dec: 'dekabr' };
+
+const lang = { now: 'en', texts: new WeakMap(), labels: new WeakMap(), known: new Map(), rules: [], back: new Map() };
+const LANG_KEY = 'greenery.language.v1', LABELS = ['aria-label', 'alt', 'title', 'placeholder', 'label'];
+const tidyText = s => s.replace(/\s+/g, ' ').replace(/’/g, '\'').trim();
+Object.entries(AZ).forEach(([en, az]) => {
+  if (!/\{[nt]?\}/.test(en)) { lang.known.set(tidyText(en), az); if (az) lang.back.set(tidyText(az), en); return; }
+  const kinds = [...en.matchAll(/\{([nt]?)\}/g)].map(m => m[1]);
+  const source = tidyText(en).split(/\{[nt]?\}/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).reduce((all, part, i) => all + (kinds[i - 1] === 'n' ? '(\\d+)' : '(.+?)') + part);
+  lang.rules.push({ test: new RegExp(`^${source}$`), kinds, az });
+});
+/** English in, Azerbaijani out; null when the text is unknown. */
+function findAz(text) {
+  if (lang.known.has(text)) return lang.known.get(text);
+  const date = text.match(/^([A-Z][a-z]{2})[a-z]* (?:(\d{1,2}), )?(\d{4})$/), month = date && AZ_MONTHS[date[1].toLowerCase()];
+  if (month) return `${date[2] ? date[2] + ' ' : ''}${month} ${date[3]}`;
+  for (const { test, kinds, az } of lang.rules) {
+    const m = text.match(test);
+    if (m) return az.replace(/\$(\d)/g, (_, i) => kinds[i - 1] === 't' ? findAz(m[i]) ?? m[i] : m[i]);
+  }
+  if (text.endsWith('.') && text.length > 1) { const az = findAz(text.slice(0, -1)); return az === null ? null : az + '.'; }
+  return null;
+}
+/** One string in the current language, for text that does not go through the page (like the clipboard). */
+const say = text => {
+  if (lang.now === 'en' || !/[A-Za-z]{2}/.test(text)) return text;
+  const az = findAz(tidyText(text));
+  return az === null ? text : text.match(/^\s*/)[0] + az + (az && text.match(/\s*$/)[0]);
+};
+/** Show `value` in the current language. `last` remembers the English behind what is on the page now. */
+function swapText(value, last, write) {
+  const en = last && value === last.shown ? last.en : lang.now === 'az' && lang.back.get(tidyText(value)) || value;
+  const shown = say(en);
+  if (shown !== value) write(shown);
+  return { en, shown };
+}
+const keptAsIs = el => !el || !!el.closest('[translate="no"], script, style, textarea');
+function swapNode(node) {
+  if (!keptAsIs(node.parentElement)) lang.texts.set(node, swapText(node.data, lang.texts.get(node), v => { node.data = v; }));
+}
+function swapLabels(el) {
+  if (keptAsIs(el)) return;
+  LABELS.forEach(name => {
+    if (!el.hasAttribute(name)) return;
+    const all = lang.labels.get(el) || {};
+    all[name] = swapText(el.getAttribute(name), all[name], v => el.setAttribute(name, v));
+    lang.labels.set(el, all);
+  });
+}
+function swapTree(root) {
+  if (root.nodeType === Node.TEXT_NODE) return swapNode(root);
+  if (root.nodeType !== Node.ELEMENT_NODE) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) swapNode(walker.currentNode);
+  swapLabels(root);
+  $$(LABELS.map(l => `[${l}]`).join(), root).forEach(swapLabels);
+}
+// Whatever the page writes later is swapped before it is painted.
+const langWatch = new MutationObserver(list => list.forEach(m => {
+  if (m.type === 'childList') m.addedNodes.forEach(n => n.isConnected && swapTree(n));
+  else if (m.type === 'characterData') swapNode(m.target);
+  else swapLabels(m.target);
+}));
+function setLanguage(next, keep = true) {
+  lang.now = next === 'az' ? 'az' : 'en';
+  if (keep) db.set(LANG_KEY, lang.now);
+  langWatch.disconnect();
+  document.documentElement.lang = lang.now;
+  swapTree(document.body);
+  swapTree($('title'));
+  const about = $('meta[name="description"]');
+  lang.about = swapText(about.content, lang.about, v => { about.content = v; });
+  if (lang.now === 'az') langWatch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: LABELS });
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang.now));
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-lang]');
+  if (btn && btn.dataset.lang !== lang.now) setLanguage(btn.dataset.lang);
+});
+
+/* ==========================================================================
    Start
    ========================================================================== */
 refreshAccount();
 route();
+setLanguage(db.get(LANG_KEY), false);
 $$('[data-meter]').forEach(el => drawMeter(el, +el.dataset.meter));
 const heroWatch = new IntersectionObserver(([e]) => {
   if (!e.isIntersecting) return;
